@@ -24,5 +24,4 @@ BLUE='\033[0;34m'
 YELLOW='\033[0;33m'
 NC='\033[0m' # No Color (reset)
 
-
 echo "Installing the rice sit back and relax..."
