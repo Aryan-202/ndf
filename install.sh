@@ -9,3 +9,5 @@ fi
 # description of possible distros this perticular rice will work on...
 # 1. NixOS --> In Progress
 # 2. Arch (hyperland) --> future scope
+
+echo "Installing the rice sit back and relax..."
