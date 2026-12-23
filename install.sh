@@ -6,3 +6,6 @@ if [[ $EUID -eq 0]]; then
     exit 1
 fi
 
+# description of possible distros this perticular rice will work on...
+# 1. NixOS --> In Progress
+# 2. Arch (hyperland) --> future scope
