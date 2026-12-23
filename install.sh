@@ -17,9 +17,14 @@ if ! grep -Eiq 'nixos|arch' /etc/os-release; then
     exit 1
 fi
 
-# identify the current os
-current_os = "$(uname -s)"
-
+# Identify the current distro name from /etc/os-release
+if grep -Eiq '^ID=nixos' /etc/os-release; then
+    current_os="NixOS"
+elif grep -Eiq '^ID=arch' /etc/os-release; then
+    current_os="Arch"
+else
+    current_os="$(uname -s)"
+fi
 
 # Pre defined colors to be used further
 RED='\033[0;31m'
@@ -44,11 +49,15 @@ error() {
 }
 
 success() {
+  local message="✔  ${current_os} Installation Complete!"
+  local width=69
+  local pad=$(( (width - ${#message}) / 2 ))
+  local right_pad=$(( width - ${#message} - pad ))
 
   echo ""
   echo -e "${CYAN}  ╭─────────────────────────────────────────────────────────────────────╮${NC}"
   echo -e "${CYAN}  │                                                                     │${NC}"
-  echo -e "${CYAN}  │${NC}                 ${GREEN}${BOLD}✔  NixOS Installation Complete!${NC}                     ${CYAN}│${NC}"
+  printf "${CYAN}  │${NC}%*s${GREEN}${BOLD}%s${NC}%*s${CYAN}│${NC}\n" "$pad" "" "$message" "$right_pad" ""
   echo -e "${CYAN}  │                                                                     │${NC}"
   echo -e "${CYAN}  │${NC}     ${DIM}Please reboot your system for the changes to take effect.${NC}       ${CYAN}│${NC}"
   echo -e "${CYAN}  │                                                                     │${NC}"
