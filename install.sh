@@ -6,9 +6,9 @@ if [[ $EUID -eq 0]]; then
     exit 1
 fi
 
-# description of possible distros this perticular rice will work on...
+# description of possible distros this particular rice will work on...
 # 1. NixOS --> In Progress
-# 2. Arch (hyperland) --> future scope
+# 2. Arch (hyprland) --> future scope
 
 # Check if the running OS is NixOS or Arch. If not then the installation script will exit.
 if [[ ! "$(grep -Ei 'nixos|arch' </etc/os-release)" ]]; then
