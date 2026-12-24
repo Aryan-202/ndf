@@ -1,12 +1,18 @@
-find the classic icons for the following...
-wifi
-bluetooth 
-clipboard
-sound
-settings
-arrow for hidden tray
+# TODO
 
+## Classic Icons
 
-store them in assets/icons/
+Find the classic icons for the following items and store them in `assets/icons/`:
 
-all icons must be in svg
+- [x] Wi-Fi
+- [x] Bluetooth
+- [x] Sound
+- [ ] Clipboard
+- [ ] Settings
+- [ ] Arrow for hidden tray
+- [ ] Desktop switch
+- [ ] Start icon
+
+### Requirements
+- **Location:** `assets/icons/`
+- **Format:** All icons must be in `.svg` format
