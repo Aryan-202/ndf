@@ -1,2 +1,4 @@
 module assets
 singleton Assets 1.0 Assets.qml
+singleton Colors 1.0 Colors.qml
+singleton Fonts 1.0 Fonts.qml
