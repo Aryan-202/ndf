@@ -1,1 +1,0 @@
-# after getting the icons first call them in assets.nix for further use 
