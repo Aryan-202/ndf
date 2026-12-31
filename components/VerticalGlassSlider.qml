@@ -1,8 +1,10 @@
 import QtQuick
+import QtQuick.Effects
 import "../assets"
 
 // Thick frosted Liquid Glass vertical capsule slider (used for Brightness & Volume in Control Center).
-// Fills bottom-up with bright translucent white inside a crystal track with drag + scroll wheel support.
+// Uses a rounded capsule MultiEffect mask so the fill NEVER overflows the curved top or bottom edges
+// at any value from 0% to 100%.
 Item {
     id: root
 
@@ -15,7 +17,7 @@ Item {
     signal moved(real newValue)
     signal iconClicked()
 
-    implicitWidth: 52
+    implicitWidth: 50
     implicitHeight: 152
     opacity: enabled ? 1.0 : 0.45
 
@@ -27,6 +29,8 @@ Item {
     }
 
     readonly property bool dragging: mouseArea.pressed
+    readonly property real effectiveRatio: (root.muted || root.normalized <= 0.005) ? 0.0 : root.normalized
+    readonly property real visualFillHeight: Math.round(innerArea.height * effectiveRatio)
 
     function _updateFromY(yPos) {
         var ratio = Colors.clamp(1.0 - (yPos / Math.max(1, height)), 0.0, 1.0);
@@ -37,47 +41,72 @@ Item {
         }
     }
 
-    // Clipped capsule track
+    // Track background fill
     Rectangle {
-        id: track
+        id: trackBg
         anchors.fill: parent
         radius: width / 2
         color: Colors.isDark ? Qt.rgba(1.0, 1.0, 1.0, 0.14) : Qt.rgba(0.08, 0.09, 0.12, 0.10)
-        border.width: 1
-        border.color: Colors.borderGlassOuter
-        clip: true
         antialiasing: true
+    }
 
-        // Bottom-up bright translucent white fill
+    // Rounded-capsule masked interior for the bottom-up fill
+    Item {
+        id: innerArea
+        anchors.fill: parent
+        anchors.margins: 1
+
+        // Invisible capsule mask matching track's inner rounded corners
         Rectangle {
-            id: fillBar
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            height: root.muted ? 0 : Math.round(parent.height * root.normalized)
-            radius: root.normalized > 0.88 ? parent.radius : 6
-            color: Colors.isDark ? Qt.rgba(1.0, 1.0, 1.0, 0.86) : Qt.rgba(1.0, 1.0, 1.0, 0.94)
-            antialiasing: true
+            id: capsuleMask
+            anchors.fill: parent
+            radius: width / 2
+            color: "#ffffff"
+            visible: false
+        }
 
-            Behavior on height {
-                enabled: !root.dragging
-                NumberAnimation { duration: Colors.animFast; easing.type: Colors.animEasing }
+        // Fill source item (masked cleanly into capsuleMask)
+        Item {
+            id: fillSource
+            anchors.fill: parent
+            visible: false
+
+            Rectangle {
+                id: fillBar
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                height: root.visualFillHeight
+                color: Colors.isDark ? Qt.rgba(1.0, 1.0, 1.0, 0.86) : Qt.rgba(1.0, 1.0, 1.0, 0.94)
+                antialiasing: true
+
+                Behavior on height {
+                    enabled: !root.dragging
+                    NumberAnimation { duration: Colors.animFast; easing.type: Colors.animEasing }
+                }
             }
         }
 
-        // Icon centered near bottom of capsule; flips dark when bright white fill rises behind it
-        GlassIcon {
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: 15
-            name: root.iconName
-            size: 19
-            color: (!root.muted && fillBar.height > 26)
-                ? Qt.rgba(0.08, 0.09, 0.12, 0.88)
-                : Colors.textPrimary
+        MultiEffect {
+            anchors.fill: parent
+            source: fillSource
+            maskEnabled: true
+            maskSource: capsuleMask
+            maskThresholdMin: 0.5
+            maskSpreadAtMin: 0.0
         }
+    }
 
-        // Top subtle specular rim inside capsule
+    // Outer 1px rim border drawn cleanly ON TOP of the masked fill
+    Rectangle {
+        anchors.fill: parent
+        radius: width / 2
+        color: "transparent"
+        border.width: 1
+        border.color: Colors.borderGlassOuter
+        antialiasing: true
+
+        // Top subtle specular bevel catch-light
         Rectangle {
             height: 1
             anchors.top: parent.top
@@ -87,8 +116,20 @@ Item {
             anchors.leftMargin: parent.radius * 0.65
             anchors.rightMargin: parent.radius * 0.65
             color: Colors.borderGlassTop
-            opacity: 0.6
+            opacity: 0.65
         }
+    }
+
+    // Icon centered near bottom of capsule; flips dark when bright white fill rises behind it
+    GlassIcon {
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 15
+        name: root.iconName
+        size: 19
+        color: (fillBar.height > 26)
+            ? Qt.rgba(0.08, 0.09, 0.12, 0.88)
+            : Colors.textPrimary
     }
 
     MouseArea {

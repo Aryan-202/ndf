@@ -85,10 +85,13 @@ Variants {
 
         GlassPanel {
             id: dockPill
+            readonly property int verticalPad: 6
+            readonly property int tileSize: height - verticalPad * 2 - 8 // 36px tile inside 56px dock
+
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 10
             anchors.horizontalCenter: parent.horizontalCenter
-            height: 54
+            height: 56
             radius: Math.min(Colors.cornerRadius + 5, height / 2)
             elevation: 2
             leftPadding: 10
@@ -97,19 +100,16 @@ Variants {
 
             RowLayout {
                 id: dockRow
-                anchors.centerIn: parent
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.horizontalCenter: parent.horizontalCenter
                 spacing: 6
 
                 // Left: App Launcher / Command Palette circular button
+                // Background stays fixed strictly inside dock bounds; only inner icon scales on hover
                 Item {
-                    width: 40
-                    height: 40
+                    width: 38
+                    height: 38
                     Layout.alignment: Qt.AlignVCenter
-                    scale: launchMouse.pressed ? 0.92 : (launchMouse.containsMouse ? 1.12 : 1.0)
-
-                    Behavior on scale {
-                        NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
-                    }
 
                     Rectangle {
                         anchors.fill: parent
@@ -119,12 +119,22 @@ Variants {
                             : (launchMouse.containsMouse ? Qt.rgba(1.0, 1.0, 1.0, 0.22) : Qt.rgba(1.0, 1.0, 1.0, 0.14))
                         border.width: 1
                         border.color: ShellState.commandPaletteOpen ? Qt.rgba(1.0, 1.0, 1.0, 0.35) : Colors.borderGlassOuter
+                        antialiasing: true
+
+                        Behavior on color {
+                            ColorAnimation { duration: Colors.animFast; easing.type: Colors.animEasing }
+                        }
 
                         GlassIcon {
                             anchors.centerIn: parent
                             name: "search"
                             size: 17
                             color: "#FFFFFF"
+                            scale: launchMouse.pressed ? 0.90 : (launchMouse.containsMouse ? 1.12 : 1.0)
+
+                            Behavior on scale {
+                                NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
+                            }
                         }
                     }
 
@@ -147,7 +157,8 @@ Variants {
                     Layout.alignment: Qt.AlignVCenter
                 }
 
-                // Center: Pinned App Dock with hover magnification & glowing blue dot indicator
+                // Center: Pinned App Dock — background tile stays strictly inside dock borders;
+                // only the inner GlassIcon magnifies slightly on hover
                 Repeater {
                     model: dockWindow.pinnedApps
 
@@ -157,29 +168,25 @@ Variants {
                         readonly property bool isActive: (modelData.id === "dashboard" && ShellState.dashboardOpen)
                             || (dockWindow.lastLaunched === modelData.id)
 
-                        width: 42
-                        height: 44
+                        width: dockPill.tileSize + 4
+                        height: dockPill.tileSize + 8
                         Layout.alignment: Qt.AlignVCenter
 
                         Rectangle {
                             id: iconTile
                             anchors.horizontalCenter: parent.horizontalCenter
                             anchors.top: parent.top
-                            anchors.topMargin: 2
-                            width: 36
-                            height: 36
+                            anchors.topMargin: 1
+                            width: dockPill.tileSize
+                            height: dockPill.tileSize
                             radius: Math.min(Colors.radiusSmall + 2, 12)
                             color: appMouse.containsMouse
-                                ? Qt.rgba(1.0, 1.0, 1.0, 0.22)
+                                ? Qt.rgba(1.0, 1.0, 1.0, 0.20)
                                 : (appItem.isActive ? Qt.rgba(1.0, 1.0, 1.0, 0.14) : "transparent")
                             border.width: appMouse.containsMouse || appItem.isActive ? 1 : 0
                             border.color: Qt.rgba(1.0, 1.0, 1.0, 0.30)
-                            scale: appMouse.pressed ? 0.92 : (appMouse.containsMouse ? 1.18 : 1.0)
-                            transformOrigin: Item.Bottom
+                            antialiasing: true
 
-                            Behavior on scale {
-                                NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
-                            }
                             Behavior on color {
                                 ColorAnimation { duration: Colors.animFast; easing.type: Colors.animEasing }
                             }
@@ -189,14 +196,19 @@ Variants {
                                 name: appItem.modelData.icon
                                 size: 19
                                 color: Colors.textPrimary
+                                scale: appMouse.pressed ? 0.90 : (appMouse.containsMouse ? 1.14 : 1.0)
+
+                                Behavior on scale {
+                                    NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
+                                }
                             }
                         }
 
-                        // Glowing active indicator dot underneath
+                        // Glowing active indicator dot neatly underneath tile
                         Rectangle {
                             anchors.horizontalCenter: parent.horizontalCenter
                             anchors.bottom: parent.bottom
-                            anchors.bottomMargin: 0
+                            anchors.bottomMargin: 1
                             width: appItem.isActive ? 10 : 0
                             height: 3
                             radius: 1.5

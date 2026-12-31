@@ -114,73 +114,111 @@ PanelWindow {
             width: parent.width
             spacing: 14
 
-            // Top segmented pill bar: Controls | Alerts | Dashboard
-            RowLayout {
+            // Top equal-thirds segmented pill bar with smooth sliding active glass pill
+            Rectangle {
+                id: segBar
                 Layout.fillWidth: true
-                spacing: 8
+                height: 36
+                radius: height / 2
+                color: Colors.bgGlassSubtle
+                border.width: 1
+                border.color: Colors.borderGlassOuter
 
+                readonly property int currentTabIndex: ShellState.dashboardOpen
+                    ? 2
+                    : (ShellState.controlCenterTab === 1 ? 1 : 0)
+                readonly property real tabWidth: Math.max(0, (width - 6) / 3)
+
+                // Sliding active frosted glass pill
                 Rectangle {
-                    Layout.fillWidth: true
-                    radius: Colors.radiusPill
-                    color: Colors.bgGlassSubtle
+                    id: activeTabPill
+                    y: 3
+                    x: 3 + segBar.currentTabIndex * segBar.tabWidth
+                    width: segBar.tabWidth
+                    height: segBar.height - 6
+                    radius: height / 2
+                    color: Colors.isDark ? Qt.rgba(1.0, 1.0, 1.0, 0.24) : Qt.rgba(1.0, 1.0, 1.0, 0.88)
                     border.width: 1
-                    border.color: Colors.borderGlassOuter
-                    implicitHeight: 34
+                    border.color: Colors.isDark ? Qt.rgba(1.0, 1.0, 1.0, 0.38) : Qt.rgba(0.08, 0.09, 0.12, 0.18)
+                    antialiasing: true
 
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.margins: 3
-                        spacing: 3
+                    Behavior on x {
+                        NumberAnimation { duration: Colors.animNormal; easing.type: Easing.OutCubic }
+                    }
+                }
 
-                        GlassButton {
-                            Layout.fillWidth: true
-                            text: "Controls"
-                            subtle: ShellState.controlCenterTab !== 0
-                            active: ShellState.controlCenterTab === 0
-                            pill: true
-                            horizontalPadding: 10
-                            verticalPadding: 4
-                            implicitHeight: 28
-                            onClicked: ShellState.controlCenterTab = 0
+                // Equal-width interactive tabs (Controls = 0, Alerts = 1, Dashboard = 2)
+                Repeater {
+                    model: [
+                        { label: "Controls", idx: 0 },
+                        { label: "Alerts", idx: 1 },
+                        { label: "Dashboard", idx: 2 }
+                    ]
+
+                    delegate: Item {
+                        id: segTab
+                        required property var modelData
+                        readonly property bool isActive: segBar.currentTabIndex === modelData.idx
+
+                        x: 3 + modelData.idx * segBar.tabWidth
+                        y: 3
+                        width: segBar.tabWidth
+                        height: segBar.height - 6
+
+                        // Subtle frosted hover sheen (only when inactive)
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: height / 2
+                            color: (!segTab.isActive && segMouse.containsMouse)
+                                ? (Colors.isDark ? Qt.rgba(1.0, 1.0, 1.0, 0.14) : Qt.rgba(1.0, 1.0, 1.0, 0.55))
+                                : "transparent"
+                            antialiasing: true
+
+                            Behavior on color {
+                                ColorAnimation { duration: Colors.animFast; easing.type: Colors.animEasing }
+                            }
                         }
 
-                        Item {
-                            Layout.fillWidth: true
-                            implicitHeight: 28
+                        Row {
+                            anchors.centerIn: parent
+                            spacing: 6
 
-                            GlassButton {
-                                anchors.fill: parent
-                                text: "Alerts"
-                                subtle: ShellState.controlCenterTab !== 1
-                                active: ShellState.controlCenterTab === 1
-                                pill: true
-                                horizontalPadding: 10
-                                verticalPadding: 4
-                                onClicked: ShellState.controlCenterTab = 1
+                            Text {
+                                text: segTab.modelData.label
+                                color: (segTab.isActive || segMouse.containsMouse)
+                                    ? Colors.textPrimary
+                                    : Colors.textSecondary
+                                font.family: Fonts.ui
+                                font.pixelSize: Fonts.sizeBody
+                                font.weight: segTab.isActive ? Fonts.weightSemiBold : Fonts.weightMedium
+                                anchors.verticalCenter: parent.verticalCenter
+
+                                Behavior on color {
+                                    ColorAnimation { duration: Colors.animFast; easing.type: Colors.animEasing }
+                                }
                             }
 
                             Rectangle {
-                                visible: NotificationService.unreadCount > 0 && ShellState.controlCenterTab !== 1
+                                visible: segTab.modelData.idx === 1 && NotificationService.unreadCount > 0 && !segTab.isActive
                                 width: 6
                                 height: 6
                                 radius: 3
                                 color: Colors.accentDanger
-                                anchors.right: parent.right
-                                anchors.top: parent.top
-                                anchors.rightMargin: 10
-                                anchors.topMargin: 5
+                                anchors.verticalCenter: parent.verticalCenter
                             }
                         }
 
-                        GlassButton {
-                            Layout.fillWidth: true
-                            text: "Dashboard"
-                            subtle: true
-                            pill: true
-                            horizontalPadding: 10
-                            verticalPadding: 4
-                            implicitHeight: 28
-                            onClicked: ShellState.openDashboard(0)
+                        MouseArea {
+                            id: segMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                if (segTab.modelData.idx === 2)
+                                    ShellState.openDashboard(0);
+                                else
+                                    ShellState.controlCenterTab = segTab.modelData.idx;
+                            }
                         }
                     }
                 }
@@ -601,6 +639,7 @@ PanelWindow {
             NotificationCenter {
                 visible: ShellState.controlCenterTab === 1
                 Layout.fillWidth: true
+                Layout.minimumHeight: 260
             }
         }
     }
