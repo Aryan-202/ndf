@@ -1,0 +1,5 @@
+module bar
+MotionIsland 1.0 MotionIsland.qml
+SystemTray 1.0 SystemTray.qml
+TopBar 1.0 TopBar.qml
+Workspaces 1.0 Workspaces.qml

@@ -1,0 +1,6 @@
+module desktop
+ClockWeatherCard 1.0 ClockWeatherCard.qml
+DesktopWidgets 1.0 DesktopWidgets.qml
+NetworkCard 1.0 NetworkCard.qml
+QuickTogglesCard 1.0 QuickTogglesCard.qml
+SystemMonitorCard 1.0 SystemMonitorCard.qml

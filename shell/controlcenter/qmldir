@@ -1,0 +1,10 @@
+module controlcenter
+AppearanceTab 1.0 AppearanceTab.qml
+ControlCenter 1.0 ControlCenter.qml
+DisplayTab 1.0 DisplayTab.qml
+KeybindsTab 1.0 KeybindsTab.qml
+OverviewTab 1.0 OverviewTab.qml
+ProcessesTab 1.0 ProcessesTab.qml
+QuickToggleTile 1.0 QuickToggleTile.qml
+StorageTab 1.0 StorageTab.qml
+SystemDashboard 1.0 SystemDashboard.qml
