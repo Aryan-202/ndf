@@ -94,6 +94,7 @@ ColumnLayout {
                         Layout.fillWidth: true
                         text: modelData.label
                         active: ShellState.nightLightTemp === modelData.k
+                        subtle: ShellState.nightLightTemp !== modelData.k
                         pill: true
                         implicitHeight: 32
                         onClicked: SystemStats.setNightLight(modelData.k)
@@ -141,6 +142,7 @@ ColumnLayout {
                         Layout.fillWidth: true
                         text: modelData.label
                         active: Colors.mode === modelData.mode
+                        subtle: Colors.mode !== modelData.mode
                         pill: true
                         implicitHeight: 32
                         onClicked: Colors.setMode(modelData.mode)

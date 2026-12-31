@@ -2,27 +2,28 @@ import QtQuick
 import QtQuick.Effects
 import "../assets"
 
-// Frosted "Neon Glass" surface primitive.
-// Pairs translucent QML tint, specular vertical sheen, crisp 1px outer/inner rim,
-// and an optional non-muddying soft drop shadow with compositor blur rules.
+// Liquid Glass surface primitive with crystalline translucency, smoked legibility veil,
+// diagonal/top specular sheen, crisp double rim border, and soft outer shadow.
 Item {
     id: root
 
     // Geometry & appearance
     property int radius: Colors.cornerRadius
-    // Elevation levels: 0 = base glass, 1 = elevated glass, 2 = hover/focus glass
+    // Elevation levels: 0 = light veil, 1 = elevated crystal, 2 = modal crystal
     property int elevation: 0
     property color surfaceColor: Colors.glassForElevation(elevation)
-    property color borderColor: highlighted ? Colors.borderAccent : Colors.borderGlass
+    property color backingColor: Colors.bgGlassDark
+    property bool smokedBacking: true
+    property color borderColor: highlighted ? Colors.borderGlassTop : Colors.borderGlassOuter
     property int borderWidth: 1
     property bool highlighted: false
     property bool specularEnabled: true
     property bool innerRimEnabled: true
 
-    // Soft outer shadow (masked out behind the panel so glass interior stays crisp)
+    // Soft outer depth shadow (masked out behind panel so glass interior stays clear)
     property bool shadowEnabled: elevation > 0
-    property real shadowBlur: elevation > 1 ? 0.85 : 0.60
-    property int shadowOffsetY: elevation > 1 ? 10 : 6
+    property real shadowBlur: elevation > 1 ? 0.75 : 0.50
+    property int shadowOffsetY: elevation > 1 ? 10 : 5
     property color shadowColor: Colors.shadowColor
 
     // Optional hover interaction for card-style panels
@@ -39,7 +40,6 @@ Item {
 
     default property alias content: contentItem.data
 
-    // Computed fill color accounting for interactive hover state
     readonly property color _effectiveSurfaceColor: (interactive && hoverHandler.hovered)
         ? Colors.bgGlassHover
         : surfaceColor
@@ -51,7 +51,7 @@ Item {
     implicitWidth: contentItem.childrenRect.width + leftPadding + rightPadding
     implicitHeight: contentItem.childrenRect.height + topPadding + bottomPadding
 
-    // Soft drop shadow rendered behind the surface without tinting the glass fill
+    // Shadow source (rendered behind panel without darkening the clear glass interior)
     Rectangle {
         id: shadowSource
         anchors.fill: parent
@@ -72,7 +72,6 @@ Item {
         shadowHorizontalOffset: 0
         autoPaddingEnabled: true
 
-        // Mask out the panel interior so translucent glass isn't darkened by its own shadow
         maskEnabled: true
         maskInverted: true
         maskSource: shadowSource
@@ -80,7 +79,23 @@ Item {
         maskSpreadAtMin: 0.0
     }
 
-    // Main translucent frosted glass body
+    // 1. Subtle smoked glass backing layer (keeps white text readable over bright wallpapers)
+    Rectangle {
+        anchors.fill: parent
+        radius: root.radius
+        color: root.backingColor
+        visible: root.smokedBacking
+        antialiasing: true
+
+        Behavior on color {
+            ColorAnimation { duration: Colors.animNormal; easing.type: Colors.animEasing }
+        }
+        Behavior on radius {
+            NumberAnimation { duration: Colors.animNormal; easing.type: Colors.animEasing }
+        }
+    }
+
+    // 2. Main crystal translucent surface + crisp 1px outer rim
     Rectangle {
         id: surface
         anchors.fill: parent
@@ -93,16 +108,14 @@ Item {
         Behavior on color {
             ColorAnimation { duration: Colors.animNormal; easing.type: Colors.animEasing }
         }
-
         Behavior on border.color {
             ColorAnimation { duration: Colors.animFast; easing.type: Colors.animEasing }
         }
-
         Behavior on radius {
             NumberAnimation { duration: Colors.animNormal; easing.type: Colors.animEasing }
         }
 
-        // Subtle vertical light-catch sheen across the glass surface
+        // 3. Diagonal / top specular sheen gradient
         Rectangle {
             anchors.fill: parent
             anchors.margins: root.borderWidth
@@ -110,13 +123,13 @@ Item {
             visible: root.specularEnabled
             antialiasing: true
             gradient: Gradient {
-                GradientStop { position: 0.0; color: Colors.innerSheenTop }
-                GradientStop { position: 0.35; color: "transparent" }
-                GradientStop { position: 1.0; color: Colors.innerSheenBottom }
+                GradientStop { position: 0.0; color: Colors.specularTop }
+                GradientStop { position: 0.25; color: Colors.specularMid }
+                GradientStop { position: 1.0; color: Colors.specularBottom }
             }
         }
 
-        // Crisp 1px inset top/edge specular rim
+        // 4. Inner curved glass rim (subtle bevel around all sides)
         Rectangle {
             anchors.fill: parent
             anchors.margins: root.borderWidth
@@ -124,25 +137,40 @@ Item {
             color: "transparent"
             border.width: 1
             border.color: root.highlighted
-                ? Colors.alpha(Colors.accentPrimary, 0.28)
-                : Colors.alpha(Colors.specularTop, Colors.isDark ? 0.45 : 0.65)
+                ? Qt.rgba(1.0, 1.0, 1.0, 0.34)
+                : Colors.borderGlassBottom
             opacity: root.innerRimEnabled ? 1.0 : 0.0
             antialiasing: true
+        }
 
-            Behavior on opacity {
-                NumberAnimation { duration: Colors.animFast; easing.type: Colors.animEasing }
+        // 5. Crisp top specular bevel catch-light (thick liquid glass edge)
+        Rectangle {
+            visible: root.innerRimEnabled && root.width > 40
+            height: 1.5
+            anchors.top: parent.top
+            anchors.topMargin: root.borderWidth
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.leftMargin: Math.min(root.radius, root.width * 0.22)
+            anchors.rightMargin: Math.min(root.radius, root.width * 0.22)
+            radius: 1
+            opacity: Colors.isDark ? 0.85 : 0.95
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0.0; color: "transparent" }
+                GradientStop { position: 0.20; color: Colors.borderGlassTop }
+                GradientStop { position: 0.80; color: Colors.borderGlassTop }
+                GradientStop { position: 1.0; color: "transparent" }
             }
         }
     }
 
-    // Optional hover tracker for interactive glass cards
     HoverHandler {
         id: hoverHandler
         enabled: root.interactive
         cursorShape: root.interactive ? Qt.PointingHandCursor : Qt.ArrowCursor
     }
 
-    // Child content container
     Item {
         id: contentItem
         anchors.fill: parent

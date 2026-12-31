@@ -22,6 +22,7 @@ let
     cornerRadius = cfg.cornerRadius;
     accent = cfg.accentColor;
     widgetsVisible = cfg.widgets.enable;
+    showBottomBar = cfg.bottomBar.enable;
     showClockCard = cfg.widgets.clock;
     showSystemCard = cfg.widgets.system;
     showNetworkCard = cfg.widgets.network;
@@ -47,26 +48,32 @@ in
 
     glassOpacity = lib.mkOption {
       type = lib.types.float;
-      default = if cfg.theme == "light" then 0.78 else 0.62;
-      description = "Base frosted glass surface opacity (0.20–0.94).";
+      default = 0.72;
+      description = "Liquid Glass crystal veil & legibility opacity (0.15–1.00).";
     };
 
     borderOpacity = lib.mkOption {
       type = lib.types.float;
-      default = if cfg.theme == "light" then 0.12 else 0.16;
-      description = "1px specular glass border opacity (0.04–0.40).";
+      default = 0.30;
+      description = "1px specular glass border opacity (0.08–0.65).";
     };
 
     blurIntensity = lib.mkOption {
       type = lib.types.float;
-      default = 0.75;
+      default = 0.80;
       description = "Blur intensity hint (0.00–1.00).";
     };
 
     cornerRadius = lib.mkOption {
       type = lib.types.int;
-      default = 16;
-      description = "Base corner radius for cards and modals (4–28 px).";
+      default = 22;
+      description = "Base squircle corner radius for cards and modals (6–30 px).";
+    };
+
+    bottomBar.enable = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Show the floating Liquid Glass bottom taskbar / app dock.";
     };
 
     accentColor = lib.mkOption {

@@ -231,8 +231,10 @@ GlassPanel {
                 anchors.fill: parent
                 radius: 13
                 color: ShellState.controlCenterOpen
-                    ? Colors.accentPrimary
-                    : (ccMouse.containsMouse ? Colors.bgGlassHover : "transparent")
+                    ? Qt.rgba(1.0, 1.0, 1.0, 0.28)
+                    : (ccMouse.containsMouse ? Qt.rgba(1.0, 1.0, 1.0, 0.18) : "transparent")
+                border.width: ShellState.controlCenterOpen ? 1 : 0
+                border.color: Qt.rgba(1.0, 1.0, 1.0, 0.40)
 
                 Behavior on color {
                     ColorAnimation { duration: Colors.animFast; easing.type: Colors.animEasing }
@@ -242,7 +244,7 @@ GlassPanel {
                     anchors.centerIn: parent
                     name: "sliders"
                     size: 14
-                    color: ShellState.controlCenterOpen ? Colors.textOnAccent : Colors.textPrimary
+                    color: Colors.textPrimary
                 }
             }
 

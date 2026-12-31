@@ -44,6 +44,8 @@ ShellRoot {
                         Colors.setAccent(cfg.accent);
                     if (typeof cfg.widgetsVisible === "boolean")
                         ShellState.widgetsVisible = cfg.widgetsVisible;
+                    if (typeof cfg.showBottomBar === "boolean")
+                        ShellState.showBottomBar = cfg.showBottomBar;
                     if (typeof cfg.showClockCard === "boolean")
                         ShellState.showClockCard = cfg.showClockCard;
                     if (typeof cfg.showSystemCard === "boolean")
@@ -111,6 +113,9 @@ ShellRoot {
 
     // Floating glass top bar & morphing center Motion Island (per-monitor)
     TopBar {}
+
+    // Floating Liquid Glass bottom taskbar / app dock (per-monitor)
+    BottomBar {}
 
     // Floating glass notification popup toaster (top-right overlay)
     ToastOverlay {}

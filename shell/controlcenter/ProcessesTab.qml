@@ -37,6 +37,7 @@ ColumnLayout {
         GlassButton {
             text: "Processes"
             active: root.subTab === 0
+            subtle: root.subTab !== 0
             pill: true
             horizontalPadding: 12
             verticalPadding: 5
@@ -47,6 +48,7 @@ ColumnLayout {
         GlassButton {
             text: "User Services"
             active: root.subTab === 1
+            subtle: root.subTab !== 1
             pill: true
             horizontalPadding: 12
             verticalPadding: 5

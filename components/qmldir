@@ -5,3 +5,4 @@ GlassIcon 1.0 GlassIcon.qml
 GlassPanel 1.0 GlassPanel.qml
 GlassSlider 1.0 GlassSlider.qml
 Sparkline 1.0 Sparkline.qml
+VerticalGlassSlider 1.0 VerticalGlassSlider.qml

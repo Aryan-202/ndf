@@ -35,6 +35,7 @@ GlassPanel {
             GlassButton {
                 Layout.fillWidth: true
                 pill: true
+                useAccentCircle: true
                 iconName: Assets.wifiIconForStrength(NetworkService.strength, NetworkService.wifiEnabled || NetworkService.isEthernet)
                 active: NetworkService.wifiEnabled || NetworkService.connected
                 iconSize: 15
@@ -44,6 +45,7 @@ GlassPanel {
             GlassButton {
                 Layout.fillWidth: true
                 pill: true
+                useAccentCircle: true
                 iconName: Assets.bluetoothIcon(BluetoothService.enabled, BluetoothService.connected)
                 active: BluetoothService.enabled
                 iconSize: 15
@@ -53,6 +55,7 @@ GlassPanel {
             GlassButton {
                 Layout.fillWidth: true
                 pill: true
+                useAccentCircle: true
                 iconName: ShellState.nightLightEnabled ? "moon" : "sun"
                 active: ShellState.nightLightEnabled
                 iconSize: 15
@@ -62,6 +65,7 @@ GlassPanel {
             GlassButton {
                 Layout.fillWidth: true
                 pill: true
+                useAccentCircle: true
                 iconName: NotificationService.dnd ? "bell-off" : "bell"
                 active: NotificationService.dnd
                 iconSize: 15

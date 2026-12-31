@@ -29,18 +29,12 @@ Item {
         anchors.fill: parent
         radius: Colors.radiusMedium
         color: {
-            if (root.active)
-                return tileMouse.containsMouse
-                    ? Colors.alpha(root.badgeColor, 0.28)
-                    : Colors.alpha(root.badgeColor, 0.20);
-            return tileMouse.containsMouse ? Colors.bgGlassHover : Colors.bgGlassSubtle;
+            if (tileMouse.containsMouse)
+                return Colors.isDark ? Qt.rgba(1.0, 1.0, 1.0, 0.20) : Qt.rgba(1.0, 1.0, 1.0, 0.72);
+            return Colors.bgGlassSubtle;
         }
         border.width: 1
-        border.color: {
-            if (root.active)
-                return Colors.alpha(root.badgeColor, 0.55);
-            return tileMouse.containsMouse ? Colors.borderGlassStrong : Colors.borderGlass;
-        }
+        border.color: tileMouse.containsMouse ? Colors.borderGlassStrong : Colors.borderGlassOuter
         antialiasing: true
 
         Behavior on color {

@@ -2,23 +2,26 @@ import QtQuick
 import QtQuick.Layouts
 import "../assets"
 
-// Interactive glass button / pill with spring-like press feedback, optional GlassIcon, and toggle state.
+// Liquid Glass button / tab pill with crystal hover/active states and guaranteed readable text.
+// Idle: transparent (or subtle glass) | Hover: white 0.18 sheen | Active: white 0.28 + 0.40 rim.
 Item {
     id: root
 
     property string text: ""
     property string iconName: ""
     property int iconSize: 16
-    property color iconColor: active ? Colors.textOnAccent : Colors.textPrimary
-    property color textColor: active ? Colors.textOnAccent : Colors.textPrimary
-
     property bool active: false
     property bool checkable: false
     property bool pill: false
     property bool subtle: false
+    property bool useAccentCircle: false
+    property color accentColor: Colors.accentActiveCircle
+    property color iconColor: (active || hovered || pressed) ? Colors.textPrimary : Colors.textSecondary
+    property color textColor: (active || hovered || pressed) ? Colors.textPrimary : Colors.textSecondary
+
     property int radius: pill ? Colors.radiusPill : Colors.radiusMedium
     property int horizontalPadding: text.length > 0 ? 12 : 8
-    property int verticalPadding: 7
+    property int verticalPadding: 6
     property int spacing: 7
 
     signal clicked()
@@ -26,29 +29,33 @@ Item {
 
     implicitWidth: Math.max(implicitHeight, row.implicitWidth + horizontalPadding * 2)
     implicitHeight: Math.max(row.implicitHeight + verticalPadding * 2, 32)
-    opacity: enabled ? 1.0 : 0.45
+    opacity: enabled ? 1.0 : 0.42
 
     readonly property bool hovered: mouseArea.containsMouse
     readonly property bool pressed: mouseArea.pressed
 
     readonly property color _bgColor: {
-        if (active)
+        if (useAccentCircle && active)
             return pressed
-                ? Colors.mix(Colors.accentPrimary, "#000000", 0.14)
-                : (hovered ? Colors.mix(Colors.accentPrimary, "#ffffff", 0.10) : Colors.accentPrimary);
+                ? Colors.mix(accentColor, "#000000", 0.12)
+                : (hovered ? Colors.mix(accentColor, "#ffffff", 0.12) : accentColor);
         if (pressed)
-            return Colors.bgGlassElevated;
+            return Colors.isDark ? Qt.rgba(1.0, 1.0, 1.0, 0.34) : Qt.rgba(0.08, 0.09, 0.12, 0.16);
+        if (active)
+            return Colors.isDark ? Qt.rgba(1.0, 1.0, 1.0, 0.28) : Qt.rgba(1.0, 1.0, 1.0, 0.88);
         if (hovered)
-            return Colors.bgGlassHover;
+            return Colors.isDark ? Qt.rgba(1.0, 1.0, 1.0, 0.18) : Qt.rgba(1.0, 1.0, 1.0, 0.65);
         return subtle ? "transparent" : Colors.bgGlassSubtle;
     }
 
     readonly property color _borderColor: {
+        if (useAccentCircle && active)
+            return Qt.rgba(1.0, 1.0, 1.0, 0.35);
         if (active)
-            return Colors.alpha(Colors.accentPrimary, 0.75);
+            return Colors.isDark ? Qt.rgba(1.0, 1.0, 1.0, 0.40) : Qt.rgba(0.08, 0.09, 0.12, 0.20);
         if (hovered)
-            return Colors.borderGlassStrong;
-        return subtle ? "transparent" : Colors.borderGlass;
+            return Colors.isDark ? Qt.rgba(1.0, 1.0, 1.0, 0.26) : Qt.rgba(0.08, 0.09, 0.12, 0.14);
+        return subtle ? "transparent" : Colors.borderGlassOuter;
     }
 
     scale: pressed && enabled ? 0.96 : 1.0
@@ -56,7 +63,6 @@ Item {
     Behavior on scale {
         NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
     }
-
     Behavior on opacity {
         NumberAnimation { duration: Colors.animFast; easing.type: Colors.animEasing }
     }
@@ -72,7 +78,6 @@ Item {
         Behavior on color {
             ColorAnimation { duration: Colors.animFast; easing.type: Colors.animEasing }
         }
-
         Behavior on border.color {
             ColorAnimation { duration: Colors.animFast; easing.type: Colors.animEasing }
         }
@@ -86,14 +91,14 @@ Item {
                 visible: root.iconName.length > 0
                 name: root.iconName
                 size: root.iconSize
-                color: root.iconColor
+                color: (root.useAccentCircle && root.active) ? "#FFFFFF" : root.iconColor
                 Layout.alignment: Qt.AlignVCenter
             }
 
             Text {
                 visible: root.text.length > 0
                 text: root.text
-                color: root.textColor
+                color: (root.useAccentCircle && root.active) ? "#FFFFFF" : root.textColor
                 font.family: Fonts.ui
                 font.pixelSize: Fonts.sizeBody
                 font.weight: root.active ? Fonts.weightSemiBold : Fonts.weightMedium

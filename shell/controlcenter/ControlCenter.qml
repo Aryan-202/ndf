@@ -7,8 +7,7 @@ import "../../components"
 import "../../services"
 import "../notifications"
 
-// Floating Neon Glass Control Center & Notification Center drawer.
-// Opens anchored top-right below the TopBar with click-outside backdrop dismissal.
+// Liquid Glass modular bento Control Center & Notification Center drawer.
 PanelWindow {
     id: drawerWindow
 
@@ -27,7 +26,7 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
 
-    // Clear unread badge when viewing the Notifications tab
+    // Mark notifications read when viewing Alerts tab
     Connections {
         target: ShellState
         function onControlCenterOpenChanged() {
@@ -40,97 +39,122 @@ PanelWindow {
         }
     }
 
-    // Click-outside transparent backdrop to close drawer
+    // Reusable inline circular connectivity toggle
+    component CircleToggle: Item {
+        property string iconName: ""
+        property bool active: false
+        property color activeColor: Colors.accentActiveCircle
+        property string tip: ""
+        signal clicked()
+
+        width: 48
+        height: 48
+        scale: cMouse.pressed ? 0.92 : (cMouse.containsMouse ? 1.05 : 1.0)
+
+        Behavior on scale {
+            NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            radius: width / 2
+            color: active
+                ? activeColor
+                : (cMouse.containsMouse
+                    ? Qt.rgba(1.0, 1.0, 1.0, 0.24)
+                    : (Colors.isDark ? Qt.rgba(1.0, 1.0, 1.0, 0.16) : Qt.rgba(0.08, 0.09, 0.12, 0.10)))
+            border.width: 1
+            border.color: active ? Qt.rgba(1.0, 1.0, 1.0, 0.35) : Colors.borderGlassOuter
+            antialiasing: true
+
+            Behavior on color {
+                ColorAnimation { duration: Colors.animFast; easing.type: Colors.animEasing }
+            }
+
+            GlassIcon {
+                anchors.centerIn: parent
+                name: iconName
+                size: 19
+                color: active ? "#FFFFFF" : Colors.textPrimary
+            }
+        }
+
+        MouseArea {
+            id: cMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: parent.clicked()
+        }
+    }
+
+    // Click-outside transparent backdrop
     MouseArea {
         anchors.fill: parent
         onClicked: ShellState.closeControlCenter()
     }
 
-    // Main floating glass drawer card
+    // Outer floating Liquid Glass Control Center shell
     GlassPanel {
         id: panel
-        width: 392
+        width: 432
         radius: Colors.radiusXLarge
         elevation: 2
         padding: 16
         anchors.top: parent.top
         anchors.topMargin: 56
         anchors.right: parent.right
-        anchors.rightMargin: 12
-        implicitHeight: Math.min(drawerWindow.height - 80, contentCol.implicitHeight + topPadding + bottomPadding)
+        anchors.rightMargin: 14
+        implicitHeight: Math.min(drawerWindow.height - 84, contentCol.implicitHeight + topPadding + bottomPadding)
 
-        // Absorb clicks inside the drawer so they don't close the backdrop
-        MouseArea {
-            anchors.fill: parent
-            z: -1
-        }
+        MouseArea { anchors.fill: parent; z: -1 }
 
         ColumnLayout {
             id: contentCol
             width: parent.width
             spacing: 14
 
-                // Header bar with tab selector
+            // Top segmented pill bar: Controls | Alerts | Dashboard
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 8
 
-                Text {
-                    text: "Control Center"
-                    color: Colors.textPrimary
-                    font.family: Fonts.ui
-                    font.pixelSize: Fonts.sizeTitle
-                    font.weight: Fonts.weightBold
-                    Layout.fillWidth: true
-                }
-
-                GlassButton {
-                    text: "Dashboard"
-                    subtle: true
-                    pill: true
-                    horizontalPadding: 9
-                    verticalPadding: 4
-                    implicitHeight: 26
-                    onClicked: ShellState.openDashboard(0)
-                }
-
-                // Tab switcher pill
                 Rectangle {
+                    Layout.fillWidth: true
                     radius: Colors.radiusPill
                     color: Colors.bgGlassSubtle
                     border.width: 1
-                    border.color: Colors.borderGlass
-                    implicitWidth: tabRow.implicitWidth + 6
-                    implicitHeight: 30
+                    border.color: Colors.borderGlassOuter
+                    implicitHeight: 34
 
                     RowLayout {
-                        id: tabRow
-                        anchors.centerIn: parent
-                        spacing: 2
+                        anchors.fill: parent
+                        anchors.margins: 3
+                        spacing: 3
 
                         GlassButton {
+                            Layout.fillWidth: true
                             text: "Controls"
                             subtle: ShellState.controlCenterTab !== 0
                             active: ShellState.controlCenterTab === 0
                             pill: true
-                            horizontalPadding: 11
+                            horizontalPadding: 10
                             verticalPadding: 4
-                            implicitHeight: 24
+                            implicitHeight: 28
                             onClicked: ShellState.controlCenterTab = 0
                         }
 
                         Item {
-                            implicitWidth: notifTabBtn.implicitWidth
-                            implicitHeight: 24
+                            Layout.fillWidth: true
+                            implicitHeight: 28
 
                             GlassButton {
-                                id: notifTabBtn
                                 anchors.fill: parent
                                 text: "Alerts"
                                 subtle: ShellState.controlCenterTab !== 1
                                 active: ShellState.controlCenterTab === 1
                                 pill: true
-                                horizontalPadding: 11
+                                horizontalPadding: 10
                                 verticalPadding: 4
                                 onClicked: ShellState.controlCenterTab = 1
                             }
@@ -143,310 +167,395 @@ PanelWindow {
                                 color: Colors.accentDanger
                                 anchors.right: parent.right
                                 anchors.top: parent.top
-                                anchors.rightMargin: 4
-                                anchors.topMargin: 3
+                                anchors.rightMargin: 10
+                                anchors.topMargin: 5
                             }
+                        }
+
+                        GlassButton {
+                            Layout.fillWidth: true
+                            text: "Dashboard"
+                            subtle: true
+                            pill: true
+                            horizontalPadding: 10
+                            verticalPadding: 4
+                            implicitHeight: 28
+                            onClicked: ShellState.openDashboard(0)
                         }
                     }
                 }
             }
 
             // -----------------------------------------------------------------
-            // TAB 0: QUICK CONTROLS
+            // TAB 0: LIQUID GLASS BENTO CONTROLS
             // -----------------------------------------------------------------
             ColumnLayout {
                 visible: ShellState.controlCenterTab === 0
                 Layout.fillWidth: true
-                spacing: 14
+                spacing: 12
 
-                // 2x2 Quick Toggle Grid
-                GridLayout {
+                // Row 1: Media Card + Vertical Brightness & Volume Capsules + 2x2 Connectivity Cluster
+                RowLayout {
                     Layout.fillWidth: true
-                    columns: 2
-                    columnSpacing: 10
-                    rowSpacing: 10
+                    height: 152
+                    spacing: 12
 
-                    QuickToggleTile {
+                    // Top-left Media Player Card
+                    GlassPanel {
                         Layout.fillWidth: true
-                        title: "Wi-Fi"
-                        subtitle: NetworkService.connected
-                            ? (NetworkService.ssid || (NetworkService.isEthernet ? "Ethernet" : "Connected"))
-                            : (NetworkService.wifiEnabled ? "Disconnected" : "Off")
-                        iconName: Assets.wifiIconForStrength(NetworkService.strength, NetworkService.wifiEnabled || NetworkService.isEthernet)
-                        active: NetworkService.wifiEnabled || NetworkService.connected
-                        badgeColor: Colors.accentPrimary
-                        onClicked: NetworkService.toggleWifi()
-                    }
+                        Layout.preferredHeight: 152
+                        radius: Colors.radiusLarge
+                        smokedBacking: false
+                        elevation: 0
+                        padding: 12
 
-                    QuickToggleTile {
-                        Layout.fillWidth: true
-                        title: "Bluetooth"
-                        subtitle: BluetoothService.connected
-                            ? (BluetoothService.connectedName || (BluetoothService.connectedCount + " connected"))
-                            : (BluetoothService.enabled ? "On" : "Off")
-                        iconName: Assets.bluetoothIcon(BluetoothService.enabled, BluetoothService.connected)
-                        active: BluetoothService.enabled
-                        badgeColor: Colors.accentPrimary
-                        onClicked: BluetoothService.toggle()
-                    }
+                        ColumnLayout {
+                            anchors.fill: parent
+                            spacing: 8
 
-                    QuickToggleTile {
-                        Layout.fillWidth: true
-                        title: "Do Not Disturb"
-                        subtitle: NotificationService.dnd ? "Silenced" : "Alerts active"
-                        iconName: NotificationService.dnd ? "bell-off" : "bell"
-                        active: NotificationService.dnd
-                        badgeColor: Colors.accentWarning
-                        onClicked: NotificationService.toggleDnd()
-                    }
-
-                    QuickToggleTile {
-                        Layout.fillWidth: true
-                        title: "Theme"
-                        subtitle: Colors.mode === "auto"
-                            ? ("Auto (" + (Colors.isDark ? "Dark" : "Light") + ")")
-                            : (Colors.isDark ? "Dark" : "Light")
-                        iconName: Assets.themeIcon(Colors.isDark)
-                        active: Colors.isDark
-                        badgeColor: Colors.accentPrimary
-                        onClicked: Colors.toggleTheme()
-                        onRightClicked: Colors.cycleMode()
-                    }
-                }
-
-                // Sliders Card (Volume & Brightness)
-                Rectangle {
-                    Layout.fillWidth: true
-                    radius: Colors.radiusMedium
-                    color: Colors.bgGlassSubtle
-                    border.width: 1
-                    border.color: Colors.borderGlass
-                    implicitHeight: slidersCol.implicitHeight + 24
-
-                    ColumnLayout {
-                        id: slidersCol
-                        anchors.fill: parent
-                        anchors.margins: 12
-                        spacing: 12
-
-                        // Volume row
-                        RowLayout {
-                            Layout.fillWidth: true
-                            spacing: 10
-
-                            GlassButton {
-                                subtle: true
-                                pill: true
-                                implicitWidth: 28
-                                implicitHeight: 28
-                                horizontalPadding: 6
-                                verticalPadding: 6
-                                iconSize: 16
-                                iconName: Assets.volumeIcon(AudioService.volumePercent, AudioService.muted)
-                                iconColor: AudioService.muted ? Colors.accentDanger : Colors.textPrimary
-                                onClicked: AudioService.toggleMute()
-                            }
-
-                            GlassSlider {
+                            RowLayout {
                                 Layout.fillWidth: true
-                                from: 0.0
-                                to: 1.0
-                                value: AudioService.muted ? 0.0 : Math.min(1.0, AudioService.volume)
-                                accentColor: AudioService.muted ? Colors.accentDanger : Colors.accentPrimary
-                                onMoved: function(val) {
-                                    if (AudioService.muted && val > 0)
-                                        AudioService.toggleMute();
-                                    AudioService.setVolume(val);
+                                spacing: 6
+
+                                // Album art thumbnail / music placeholder
+                                Rectangle {
+                                    width: 44
+                                    height: 44
+                                    radius: Colors.radiusSmall
+                                    color: Colors.bgGlassSubtle
+                                    border.width: 1
+                                    border.color: Colors.borderGlassOuter
+                                    clip: true
+
+                                    Image {
+                                        anchors.fill: parent
+                                        source: MediaService.artUrl
+                                        fillMode: Image.PreserveAspectCrop
+                                        visible: MediaService.artUrl.length > 0
+                                        smooth: true
+                                    }
+
+                                    GlassIcon {
+                                        anchors.centerIn: parent
+                                        name: "music"
+                                        size: 19
+                                        color: Colors.textSecondary
+                                        visible: MediaService.artUrl.length === 0
+                                    }
+                                }
+
+                                Item { Layout.fillWidth: true }
+
+                                GlassIcon {
+                                    name: "airplay"
+                                    size: 15
+                                    color: Colors.textMuted
+                                    Layout.alignment: Qt.AlignTop
                                 }
                             }
 
-                            Text {
-                                text: AudioService.muted ? "Mute" : (AudioService.volumePercent + "%")
-                                color: Colors.textSecondary
-                                font.family: Fonts.mono
-                                font.pixelSize: Fonts.sizeSmall
-                                font.features: Fonts.tabularFeatures
-                                Layout.preferredWidth: 38
-                                horizontalAlignment: Text.AlignRight
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                spacing: 1
+
+                                Text {
+                                    text: MediaService.hasMedia ? (MediaService.title || MediaService.identity) : "Not Playing"
+                                    color: Colors.textPrimary
+                                    font.family: Fonts.ui
+                                    font.pixelSize: Fonts.sizeBody
+                                    font.weight: Fonts.weightSemiBold
+                                    elide: Text.ElideRight
+                                    Layout.fillWidth: true
+                                }
+
+                                Text {
+                                    text: MediaService.hasMedia ? (MediaService.artist || MediaService.identity) : "No active media"
+                                    color: Colors.textSecondary
+                                    font.family: Fonts.ui
+                                    font.pixelSize: Fonts.sizeSmall
+                                    elide: Text.ElideRight
+                                    Layout.fillWidth: true
+                                }
+                            }
+
+                            Item { Layout.fillHeight: true }
+
+                            // Crisp media controls
+                            RowLayout {
+                                Layout.fillWidth: true
+                                spacing: 2
+
+                                GlassButton {
+                                    Layout.fillWidth: true
+                                    iconName: "prev"
+                                    iconSize: 15
+                                    subtle: true
+                                    pill: true
+                                    implicitHeight: 28
+                                    horizontalPadding: 4
+                                    verticalPadding: 4
+                                    onClicked: MediaService.previous()
+                                }
+
+                                GlassButton {
+                                    Layout.fillWidth: true
+                                    iconName: MediaService.isPlaying ? "pause" : "play"
+                                    iconSize: 16
+                                    subtle: true
+                                    pill: true
+                                    implicitHeight: 28
+                                    horizontalPadding: 4
+                                    verticalPadding: 4
+                                    onClicked: MediaService.togglePlaying()
+                                }
+
+                                GlassButton {
+                                    Layout.fillWidth: true
+                                    iconName: "next"
+                                    iconSize: 15
+                                    subtle: true
+                                    pill: true
+                                    implicitHeight: 28
+                                    horizontalPadding: 4
+                                    verticalPadding: 4
+                                    onClicked: MediaService.next()
+                                }
                             }
                         }
+                    }
 
-                        // Brightness row
+                    // Center Vertical Capsule Sliders (Brightness + Volume)
+                    VerticalGlassSlider {
+                        Layout.preferredWidth: 50
+                        Layout.preferredHeight: 152
+                        from: 0.05
+                        to: 1.0
+                        value: BrightnessService.brightness
+                        iconName: "brightness"
+                        enabled: BrightnessService.available
+                        onMoved: function(val) { BrightnessService.setBrightness(val); }
+                    }
+
+                    VerticalGlassSlider {
+                        Layout.preferredWidth: 50
+                        Layout.preferredHeight: 152
+                        from: 0.0
+                        to: 1.0
+                        value: AudioService.muted ? 0.0 : Math.min(1.0, AudioService.volume)
+                        muted: AudioService.muted
+                        iconName: Assets.volumeIcon(AudioService.volumePercent, AudioService.muted)
+                        onMoved: function(val) {
+                            if (AudioService.muted && val > 0)
+                                AudioService.toggleMute();
+                            AudioService.setVolume(val);
+                        }
+                    }
+
+                    // Right 2x2 Connectivity Cluster
+                    GlassPanel {
+                        Layout.preferredWidth: 128
+                        Layout.preferredHeight: 152
+                        radius: Colors.radiusLarge
+                        smokedBacking: false
+                        elevation: 0
+                        padding: 12
+
+                        GridLayout {
+                            anchors.centerIn: parent
+                            columns: 2
+                            columnSpacing: 10
+                            rowSpacing: 12
+
+                            CircleToggle {
+                                iconName: "airplane"
+                                active: ShellState.airplaneMode
+                                onClicked: {
+                                    ShellState.airplaneMode = !ShellState.airplaneMode;
+                                    if (ShellState.airplaneMode) {
+                                        if (NetworkService.wifiEnabled) NetworkService.toggleWifi();
+                                        if (BluetoothService.enabled) BluetoothService.toggle();
+                                    }
+                                }
+                            }
+
+                            CircleToggle {
+                                iconName: Assets.wifiIconForStrength(NetworkService.strength, NetworkService.wifiEnabled || NetworkService.isEthernet)
+                                active: NetworkService.wifiEnabled || NetworkService.connected
+                                onClicked: NetworkService.toggleWifi()
+                            }
+
+                            CircleToggle {
+                                iconName: Assets.bluetoothIcon(BluetoothService.enabled, BluetoothService.connected)
+                                active: BluetoothService.enabled
+                                onClicked: BluetoothService.toggle()
+                            }
+
+                            CircleToggle {
+                                iconName: "hotspot"
+                                active: ShellState.hotspotEnabled
+                                onClicked: ShellState.hotspotEnabled = !ShellState.hotspotEnabled
+                            }
+                        }
+                    }
+                }
+
+                // Row 2: Focus / DND Pill + Night Light Pill
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 10
+
+                    GlassPanel {
+                        Layout.fillWidth: true
+                        height: 54
+                        radius: 27
+                        smokedBacking: false
+                        interactive: true
+                        leftPadding: 9
+                        rightPadding: 14
+
                         RowLayout {
-                            Layout.fillWidth: true
+                            anchors.fill: parent
                             spacing: 10
-                            opacity: BrightnessService.available ? 1.0 : 0.45
 
-                            Item {
-                                width: 28
-                                height: 28
-                                Layout.alignment: Qt.AlignVCenter
+                            Rectangle {
+                                width: 36
+                                height: 36
+                                radius: 18
+                                color: NotificationService.dnd ? Colors.accentActiveCircle : Qt.rgba(1.0, 1.0, 1.0, 0.16)
+                                border.width: 1
+                                border.color: NotificationService.dnd ? Qt.rgba(1.0, 1.0, 1.0, 0.35) : Colors.borderGlassOuter
 
                                 GlassIcon {
                                     anchors.centerIn: parent
-                                    name: "brightness"
+                                    name: NotificationService.dnd ? "bell-off" : "moon"
                                     size: 16
-                                    color: Colors.accentWarning
+                                    color: "#FFFFFF"
                                 }
                             }
 
-                            GlassSlider {
+                            ColumnLayout {
                                 Layout.fillWidth: true
-                                enabled: BrightnessService.available
-                                from: 0.05
-                                to: 1.0
-                                value: BrightnessService.brightness
-                                accentColor: Colors.accentWarning
-                                onMoved: function(val) { BrightnessService.setBrightness(val); }
-                            }
+                                spacing: 0
 
-                            Text {
-                                text: BrightnessService.available ? (BrightnessService.brightnessPercent + "%") : "N/A"
-                                color: Colors.textSecondary
-                                font.family: Fonts.mono
-                                font.pixelSize: Fonts.sizeSmall
-                                font.features: Fonts.tabularFeatures
-                                Layout.preferredWidth: 38
-                                horizontalAlignment: Text.AlignRight
+                                Text {
+                                    text: "Do Not Disturb"
+                                    color: Colors.textPrimary
+                                    font.family: Fonts.ui
+                                    font.pixelSize: Fonts.sizeBody
+                                    font.weight: Fonts.weightSemiBold
+                                    elide: Text.ElideRight
+                                    Layout.fillWidth: true
+                                }
+
+                                Text {
+                                    text: NotificationService.dnd ? "Silenced" : "Alerts active"
+                                    color: Colors.textMuted
+                                    font.family: Fonts.ui
+                                    font.pixelSize: Fonts.sizeMicro
+                                }
                             }
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: NotificationService.toggleDnd()
+                        }
+                    }
+
+                    // Circular quick-action row beside DND pill
+                    CircleToggle {
+                        width: 48
+                        height: 48
+                        iconName: Assets.themeIcon(Colors.isDark)
+                        active: !Colors.isDark
+                        onClicked: Colors.toggleTheme()
+                    }
+
+                    CircleToggle {
+                        width: 48
+                        height: 48
+                        iconName: "lock"
+                        onClicked: {
+                            ShellState.closeControlCenter();
+                            Quickshell.execDetached(["sh", "-c", "command -v hyprlock >/dev/null 2>&1 && hyprlock || (command -v loginctl >/dev/null 2>&1 && loginctl lock-session)"]);
                         }
                     }
                 }
 
-                // Compact Media Controls Card (shown when MPRIS player is active)
-                Rectangle {
-                    visible: MediaService.hasMedia
+                // Row 3: Quick Actions Circle Bar (Night Light, Screenshot, Widgets, Settings, Power)
+                RowLayout {
                     Layout.fillWidth: true
-                    radius: Colors.radiusMedium
-                    color: Colors.bgGlassSubtle
-                    border.width: 1
-                    border.color: Colors.borderGlass
-                    implicitHeight: 68
+                    spacing: 10
 
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.margins: 10
-                        spacing: 10
+                    Item { Layout.fillWidth: true }
 
-                        Rectangle {
-                            width: 46
-                            height: 46
-                            radius: Colors.radiusSmall
-                            color: Colors.alpha(Colors.accentPrimary, 0.18)
-                            clip: true
+                    CircleToggle {
+                        iconName: ShellState.nightLightEnabled ? "moon" : "sun"
+                        active: ShellState.nightLightEnabled
+                        onClicked: SystemStats.setNightLight(ShellState.nightLightEnabled ? 0 : 4000)
+                    }
 
-                            Image {
-                                anchors.fill: parent
-                                source: MediaService.artUrl
-                                fillMode: Image.PreserveAspectCrop
-                                visible: MediaService.artUrl.length > 0
-                            }
-
-                            GlassIcon {
-                                anchors.centerIn: parent
-                                name: "music"
-                                size: 18
-                                color: Colors.accentPrimary
-                                visible: MediaService.artUrl.length === 0
-                            }
-                        }
-
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            spacing: 1
-
-                            Text {
-                                text: MediaService.title || MediaService.identity
-                                color: Colors.textPrimary
-                                font.family: Fonts.ui
-                                font.pixelSize: Fonts.sizeBody
-                                font.weight: Fonts.weightSemiBold
-                                elide: Text.ElideRight
-                                Layout.fillWidth: true
-                            }
-
-                            Text {
-                                text: MediaService.artist || MediaService.identity
-                                color: Colors.textMuted
-                                font.family: Fonts.ui
-                                font.pixelSize: Fonts.sizeSmall
-                                elide: Text.ElideRight
-                                Layout.fillWidth: true
-                            }
-                        }
-
-                        GlassButton {
-                            iconName: "prev"
-                            iconSize: 14
-                            subtle: true
-                            pill: true
-                            implicitWidth: 28
-                            implicitHeight: 28
-                            horizontalPadding: 6
-                            verticalPadding: 4
-                            onClicked: MediaService.previous()
-                        }
-
-                        GlassButton {
-                            iconName: MediaService.isPlaying ? "pause" : "play"
-                            iconSize: 14
-                            active: true
-                            pill: true
-                            implicitWidth: 32
-                            implicitHeight: 32
-                            horizontalPadding: 6
-                            verticalPadding: 4
-                            onClicked: MediaService.togglePlaying()
-                        }
-
-                        GlassButton {
-                            iconName: "next"
-                            iconSize: 14
-                            subtle: true
-                            pill: true
-                            implicitWidth: 28
-                            implicitHeight: 28
-                            horizontalPadding: 6
-                            verticalPadding: 4
-                            onClicked: MediaService.next()
+                    CircleToggle {
+                        iconName: "camera"
+                        onClicked: {
+                            ShellState.closeControlCenter();
+                            Quickshell.execDetached(["sh", "-c", "command -v grim >/dev/null 2>&1 && grim || (command -v spectacle >/dev/null 2>&1 && spectacle -b) || true"]);
                         }
                     }
+
+                    CircleToggle {
+                        iconName: "layout"
+                        active: ShellState.widgetsVisible
+                        onClicked: ShellState.toggleWidgets()
+                    }
+
+                    CircleToggle {
+                        iconName: "settings"
+                        onClicked: ShellState.openDashboard(5)
+                    }
+
+                    CircleToggle {
+                        iconName: "power"
+                        onClicked: ShellState.toggleCommandPalette()
+                    }
+
+                    Item { Layout.fillWidth: true }
                 }
 
-                // Live Glass Tuning Strip (instant preview of Neon Glass tokens)
-                Rectangle {
+                // Compact live Liquid Glass tuning sliders
+                GlassPanel {
                     Layout.fillWidth: true
                     radius: Colors.radiusMedium
-                    color: Colors.bgGlassSubtle
-                    border.width: 1
-                    border.color: Colors.borderGlass
-                    implicitHeight: tuningCol.implicitHeight + 20
+                    smokedBacking: false
+                    elevation: 0
+                    padding: 12
+                    implicitHeight: tuningCol.implicitHeight + topPadding + bottomPadding
 
                     ColumnLayout {
                         id: tuningCol
-                        anchors.fill: parent
-                        anchors.margins: 10
+                        width: parent.width
                         spacing: 8
 
                         RowLayout {
                             Layout.fillWidth: true
                             Text {
                                 text: "Glass Opacity"
-                                color: Colors.textMuted
+                                color: Colors.textSecondary
                                 font.family: Fonts.ui
                                 font.pixelSize: Fonts.sizeSmall
-                                Layout.preferredWidth: 88
+                                Layout.preferredWidth: 92
                             }
                             GlassSlider {
                                 Layout.fillWidth: true
-                                from: 0.25
-                                to: 0.92
+                                from: 0.15
+                                to: 1.0
                                 value: Colors.glassOpacity
                                 onMoved: function(v) { Colors.glassOpacity = v; }
                             }
                             Text {
                                 text: Math.round(Colors.glassOpacity * 100) + "%"
-                                color: Colors.textSecondary
+                                color: Colors.textPrimary
                                 font.family: Fonts.mono
                                 font.pixelSize: Fonts.sizeMicro
                                 font.features: Fonts.tabularFeatures
@@ -459,22 +568,22 @@ PanelWindow {
                             Layout.fillWidth: true
                             Text {
                                 text: "Corner Radius"
-                                color: Colors.textMuted
+                                color: Colors.textSecondary
                                 font.family: Fonts.ui
                                 font.pixelSize: Fonts.sizeSmall
-                                Layout.preferredWidth: 88
+                                Layout.preferredWidth: 92
                             }
                             GlassSlider {
                                 Layout.fillWidth: true
                                 from: 6
-                                to: 26
+                                to: 30
                                 stepSize: 1
                                 value: Colors.cornerRadius
                                 onMoved: function(v) { Colors.cornerRadius = Math.round(v); }
                             }
                             Text {
                                 text: Colors.cornerRadius + "px"
-                                color: Colors.textSecondary
+                                color: Colors.textPrimary
                                 font.family: Fonts.mono
                                 font.pixelSize: Fonts.sizeMicro
                                 font.features: Fonts.tabularFeatures

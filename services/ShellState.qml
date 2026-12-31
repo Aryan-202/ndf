@@ -19,13 +19,18 @@ QtObject {
     // Command Palette modal
     property bool commandPaletteOpen: false
 
-    // Desktop Glass Cards visibility (mapped cleanly to Nix module options in Stage 5)
+    // Desktop Glass Cards & Bottom Dock visibility
     property bool widgetsVisible: true
+    property bool showBottomBar: true
     property bool showSystemCard: true
     property bool showNetworkCard: true
     property bool showClockCard: true
     property bool showTogglesCard: true
     property bool showWeatherCard: false   // Opt-in to avoid unexpected network calls
+
+    // Connectivity convenience states (visual toggles for Control Center cluster)
+    property bool airplaneMode: false
+    property bool hotspotEnabled: false
 
     // Display & Power state
     property bool nightLightEnabled: false

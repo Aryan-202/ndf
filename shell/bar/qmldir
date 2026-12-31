@@ -1,4 +1,5 @@
 module bar
+BottomBar 1.0 BottomBar.qml
 MotionIsland 1.0 MotionIsland.qml
 SystemTray 1.0 SystemTray.qml
 TopBar 1.0 TopBar.qml

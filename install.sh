@@ -148,12 +148,13 @@ if [[ ! -f "$NDF_STATE_FILE" ]]; then
         cat > "$NDF_STATE_FILE" <<'EOF'
 {
   "mode": "dark",
-  "glassOpacity": 0.62,
-  "borderOpacity": 0.16,
-  "blurIntensity": 0.75,
-  "cornerRadius": 16,
+  "glassOpacity": 0.72,
+  "borderOpacity": 0.30,
+  "blurIntensity": 0.80,
+  "cornerRadius": 22,
   "accent": "",
   "widgetsVisible": true,
+  "showBottomBar": true,
   "showClockCard": true,
   "showSystemCard": true,
   "showNetworkCard": true,

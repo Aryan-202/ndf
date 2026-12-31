@@ -47,6 +47,7 @@ ColumnLayout {
             cornerRadius: Colors.cornerRadius,
             accent: Colors.hasAccentOverride ? Colors.accentOverride.toString() : "",
             widgetsVisible: ShellState.widgetsVisible,
+            showBottomBar: ShellState.showBottomBar,
             showClockCard: ShellState.showClockCard,
             showSystemCard: ShellState.showSystemCard,
             showNetworkCard: ShellState.showNetworkCard,
@@ -79,7 +80,7 @@ ColumnLayout {
             RowLayout {
                 Layout.fillWidth: true
                 Text { text: "Glass Opacity"; color: Colors.textSecondary; font.family: Fonts.ui; font.pixelSize: Fonts.sizeSmall; Layout.preferredWidth: 112 }
-                GlassSlider { Layout.fillWidth: true; from: 0.20; to: 0.94; value: Colors.glassOpacity; onMoved: function(v) { Colors.glassOpacity = v; } }
+                GlassSlider { Layout.fillWidth: true; from: 0.15; to: 1.0; value: Colors.glassOpacity; onMoved: function(v) { Colors.glassOpacity = v; } }
                 Text { text: Math.round(Colors.glassOpacity * 100) + "%"; color: Colors.textPrimary; font.family: Fonts.mono; font.pixelSize: Fonts.sizeSmall; font.features: Fonts.tabularFeatures; Layout.preferredWidth: 42; horizontalAlignment: Text.AlignRight }
             }
 
@@ -100,7 +101,7 @@ ColumnLayout {
             RowLayout {
                 Layout.fillWidth: true
                 Text { text: "Corner Radius"; color: Colors.textSecondary; font.family: Fonts.ui; font.pixelSize: Fonts.sizeSmall; Layout.preferredWidth: 112 }
-                GlassSlider { Layout.fillWidth: true; from: 4; to: 28; stepSize: 1; value: Colors.cornerRadius; onMoved: function(v) { Colors.cornerRadius = Math.round(v); } }
+                GlassSlider { Layout.fillWidth: true; from: 6; to: 30; stepSize: 1; value: Colors.cornerRadius; onMoved: function(v) { Colors.cornerRadius = Math.round(v); } }
                 Text { text: Colors.cornerRadius + "px"; color: Colors.textPrimary; font.family: Fonts.mono; font.pixelSize: Fonts.sizeSmall; font.features: Fonts.tabularFeatures; Layout.preferredWidth: 42; horizontalAlignment: Text.AlignRight }
             }
 
@@ -164,11 +165,12 @@ ColumnLayout {
             font.pixelSize: Fonts.sizeSmall
         }
 
-        GlassButton { text: "All"; pill: true; implicitHeight: 26; active: ShellState.widgetsVisible; onClicked: ShellState.widgetsVisible = !ShellState.widgetsVisible }
-        GlassButton { text: "Clock"; pill: true; implicitHeight: 26; active: ShellState.showClockCard; onClicked: ShellState.showClockCard = !ShellState.showClockCard }
-        GlassButton { text: "System"; pill: true; implicitHeight: 26; active: ShellState.showSystemCard; onClicked: ShellState.showSystemCard = !ShellState.showSystemCard }
-        GlassButton { text: "Network"; pill: true; implicitHeight: 26; active: ShellState.showNetworkCard; onClicked: ShellState.showNetworkCard = !ShellState.showNetworkCard }
-        GlassButton { text: "Toggles"; pill: true; implicitHeight: 26; active: ShellState.showTogglesCard; onClicked: ShellState.showTogglesCard = !ShellState.showTogglesCard }
+        GlassButton { text: "All"; pill: true; implicitHeight: 26; subtle: !ShellState.widgetsVisible; active: ShellState.widgetsVisible; onClicked: ShellState.widgetsVisible = !ShellState.widgetsVisible }
+        GlassButton { text: "Dock"; pill: true; implicitHeight: 26; subtle: !ShellState.showBottomBar; active: ShellState.showBottomBar; onClicked: ShellState.showBottomBar = !ShellState.showBottomBar }
+        GlassButton { text: "Clock"; pill: true; implicitHeight: 26; subtle: !ShellState.showClockCard; active: ShellState.showClockCard; onClicked: ShellState.showClockCard = !ShellState.showClockCard }
+        GlassButton { text: "System"; pill: true; implicitHeight: 26; subtle: !ShellState.showSystemCard; active: ShellState.showSystemCard; onClicked: ShellState.showSystemCard = !ShellState.showSystemCard }
+        GlassButton { text: "Network"; pill: true; implicitHeight: 26; subtle: !ShellState.showNetworkCard; active: ShellState.showNetworkCard; onClicked: ShellState.showNetworkCard = !ShellState.showNetworkCard }
+        GlassButton { text: "Toggles"; pill: true; implicitHeight: 26; subtle: !ShellState.showTogglesCard; active: ShellState.showTogglesCard; onClicked: ShellState.showTogglesCard = !ShellState.showTogglesCard }
         Item { Layout.fillWidth: true }
         GlassButton { text: "Save JSON"; active: true; pill: true; implicitHeight: 26; onClicked: root.saveStateJson() }
     }
@@ -179,9 +181,9 @@ ColumnLayout {
         Layout.fillHeight: true
         Layout.minimumHeight: 112
         radius: Colors.radiusMedium
-        color: Colors.isDark ? Colors.alpha("#0c0c14", 0.55) : Colors.alpha("#e6e9ef", 0.70)
+        color: Colors.bgGlassDark
         border.width: 1
-        border.color: Colors.borderGlass
+        border.color: Colors.borderGlassOuter
 
         TextEdit {
             anchors.fill: parent
