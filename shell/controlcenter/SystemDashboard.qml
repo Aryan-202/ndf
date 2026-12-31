@@ -8,7 +8,9 @@ import "../../services"
 
 // Centered Neon Glass System Dashboard modal housing:
 // 0: Overview | 1: Processes & Services | 2: Storage | 3: Display | 4: Keybinds | 5: Appearance
+// qmllint disable uncreatable-type
 PanelWindow {
+// qmllint enable uncreatable-type
     id: dashWindow
 
     visible: ShellState.dashboardOpen

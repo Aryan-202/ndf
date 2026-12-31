@@ -8,7 +8,9 @@ import Quickshell.Wayland
 Variants {
     model: Quickshell.screens
 
+    // qmllint disable uncreatable-type
     PanelWindow {
+    // qmllint enable uncreatable-type
         id: barWindow
 
         required property var modelData

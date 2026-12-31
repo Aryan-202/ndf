@@ -12,7 +12,9 @@ import "../../services"
 // - Applications (.desktop entries from standard XDG/NixOS paths)
 // - Quick system actions (Lock, Reboot, Theme, Widgets, Reload Quickshell)
 // - ndf Dashboard views
+// qmllint disable uncreatable-type
 PanelWindow {
+// qmllint enable uncreatable-type
     id: paletteWindow
 
     visible: ShellState.commandPaletteOpen

@@ -11,7 +11,9 @@ import "../../services"
 Variants {
     model: Quickshell.screens
 
+    // qmllint disable uncreatable-type
     PanelWindow {
+    // qmllint enable uncreatable-type
         id: dockWindow
 
         required property var modelData

@@ -9,7 +9,9 @@ import "../../services"
 import "../notifications"
 
 // Liquid Glass modular bento Control Center & Notification Center drawer.
+// qmllint disable uncreatable-type
 PanelWindow {
+// qmllint enable uncreatable-type
     id: drawerWindow
 
     visible: ShellState.controlCenterOpen

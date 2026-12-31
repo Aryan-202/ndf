@@ -6,7 +6,9 @@ import "../services"
 
 // Pinned desktop frosted glass cards rendered on the bottom Wayland layer.
 // Individual cards can be toggled via ShellState (or Nix module options in Stage 5).
+// qmllint disable uncreatable-type
 PanelWindow {
+// qmllint enable uncreatable-type
     id: widgetWindow
 
     visible: ShellState.widgetsVisible && (
@@ -25,11 +27,13 @@ PanelWindow {
         bottom: true
     }
 
+    // qmllint disable unqualified unresolved-type
     margins {
         top: 64
         right: 18
         bottom: 24
     }
+    // qmllint enable unqualified unresolved-type
 
     implicitWidth: 296
 

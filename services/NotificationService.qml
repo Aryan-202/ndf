@@ -10,9 +10,9 @@ QtObject {
 
     property bool dnd: false
     property int unreadCount: 0
-    property int maxPopups: 4
+    property int maxPopups: 2
     property int maxHistory: 50
-    property int defaultTimeoutMs: 5000
+    property int defaultTimeoutMs: 4000
 
     property int _nextSeq: 1
     // Map of internal entryId -> live Quickshell Notification object (kept outside ListModel)
@@ -169,6 +169,20 @@ QtObject {
         const idx = _findIndex(popups, entryId);
         if (idx !== -1)
             popups.remove(idx);
+    }
+
+    function activatePopup(entryId) {
+        const ref = _liveRefs[entryId];
+        if (ref && ref.actions) {
+            for (let i = 0; i < ref.actions.length; i++) {
+                const a = ref.actions[i];
+                if (a && (a.identifier === "default" || ref.actions.length === 1)) {
+                    try { a.invoke(); } catch (e) {}
+                    break;
+                }
+            }
+        }
+        dismissPopup(entryId);
     }
 
     function removeHistoryItem(entryId) {
