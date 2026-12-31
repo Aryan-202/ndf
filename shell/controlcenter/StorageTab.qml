@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import "../../assets"
@@ -34,6 +35,12 @@ ColumnLayout {
         model: SystemStats.disksModel
 
         delegate: Rectangle {
+            id: diskRow
+            required property string mount
+            required property string used
+            required property string size
+            required property string avail
+            required property int percent
             width: ListView.view.width
             height: 64
             radius: Colors.radiusMedium
@@ -49,7 +56,7 @@ ColumnLayout {
                 RowLayout {
                     Layout.fillWidth: true
                     Text {
-                        text: model.mount
+                        text: diskRow.mount
                         color: Colors.textPrimary
                         font.family: Fonts.mono
                         font.pixelSize: Fonts.sizeBody
@@ -57,7 +64,7 @@ ColumnLayout {
                         Layout.fillWidth: true
                     }
                     Text {
-                        text: model.used + " / " + model.size + " (" + model.avail + " free)"
+                        text: diskRow.used + " / " + diskRow.size + " (" + diskRow.avail + " free)"
                         color: Colors.textSecondary
                         font.family: Fonts.mono
                         font.pixelSize: Fonts.sizeSmall
@@ -76,9 +83,9 @@ ColumnLayout {
                         anchors.top: parent.top
                         anchors.bottom: parent.bottom
                         radius: 4
-                        width: parent.width * Math.max(0.0, Math.min(1.0, model.percent / 100.0))
-                        color: model.percent >= 90 ? Colors.accentDanger
-                            : (model.percent >= 75 ? Colors.accentWarning : Colors.accentPrimary)
+                        width: parent.width * Math.max(0.0, Math.min(1.0, diskRow.percent / 100.0))
+                        color: diskRow.percent >= 90 ? Colors.accentDanger
+                            : (diskRow.percent >= 75 ? Colors.accentWarning : Colors.accentPrimary)
                     }
                 }
             }

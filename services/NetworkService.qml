@@ -35,7 +35,7 @@ QtObject {
     function toggleWifi() {
         if (!available)
             return;
-        var next = !wifiEnabled;
+        const next = !wifiEnabled;
         Quickshell.execDetached(["nmcli", "radio", "wifi", next ? "on" : "off"]);
         wifiEnabled = next;
         if (!next && !isEthernet) {
@@ -69,8 +69,8 @@ QtObject {
         command: ["nmcli", "radio", "wifi"]
         stdout: StdioCollector {
             onStreamFinished: {
-                var val = text.trim().toLowerCase();
-                var nextEnabled = (val === "enabled");
+                const val = text.trim().toLowerCase();
+                const nextEnabled = (val === "enabled");
                 if (root._initialized && nextEnabled !== root.wifiEnabled)
                     root.stateNotification(nextEnabled ? "Wi-Fi Enabled" : "Wi-Fi Disabled", nextEnabled ? "Ready to connect" : "Radio turned off", nextEnabled);
                 root.wifiEnabled = nextEnabled;
@@ -83,22 +83,22 @@ QtObject {
         command: ["nmcli", "-t", "-f", "DEVICE,TYPE,STATE,CONNECTION", "dev"]
         stdout: StdioCollector {
             onStreamFinished: {
-                var lines = text.split("\n");
-                var ethFound = false;
-                var wifiFound = false;
-                var iface = "";
-                var conn = "";
-                for (var i = 0; i < lines.length; i++) {
-                    var line = lines[i].trim();
+                const lines = text.split("\n");
+                let ethFound = false;
+                let wifiFound = false;
+                let iface = "";
+                let conn = "";
+                for (let i = 0; i < lines.length; i++) {
+                    const line = lines[i].trim();
                     if (!line)
                         continue;
-                    var parts = line.split(":");
+                    const parts = line.split(":");
                     if (parts.length < 4)
                         continue;
-                    var dev = parts[0];
-                    var type = parts[1];
-                    var state = parts[2];
-                    var name = parts.slice(3).join(":");
+                    const dev = parts[0];
+                    const type = parts[1];
+                    const state = parts[2];
+                    const name = parts.slice(3).join(":");
                     if (state === "connected") {
                         if (type === "ethernet" && !ethFound) {
                             ethFound = true;
@@ -131,15 +131,15 @@ QtObject {
         command: ["nmcli", "-t", "-f", "ACTIVE,SIGNAL,SSID", "dev", "wifi"]
         stdout: StdioCollector {
             onStreamFinished: {
-                var lines = text.split("\n");
-                for (var i = 0; i < lines.length; i++) {
-                    var line = lines[i].trim();
+                const lines = text.split("\n");
+                for (let i = 0; i < lines.length; i++) {
+                    const line = lines[i].trim();
                     if (line.indexOf("yes:") === 0) {
-                        var rest = line.slice(4);
-                        var sep = rest.indexOf(":");
+                        const rest = line.slice(4);
+                        const sep = rest.indexOf(":");
                         if (sep !== -1) {
-                            var sig = parseInt(rest.slice(0, sep), 10);
-                            var name = rest.slice(sep + 1).replace(/\\:/g, ":");
+                            const sig = parseInt(rest.slice(0, sep), 10);
+                            const name = rest.slice(sep + 1).replace(/\\:/g, ":");
                             root.strength = isNaN(sig) ? 0 : sig;
                             root.ssid = name;
                             root.connected = true;

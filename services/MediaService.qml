@@ -9,15 +9,15 @@ QtObject {
     readonly property var players: Mpris.players.values
 
     readonly property var activePlayer: {
-        var list = players;
+        const list = players;
         if (!list || list.length === 0)
             return null;
         // Prefer actively playing player, else first player with track metadata
-        for (var i = 0; i < list.length; i++) {
+        for (let i = 0; i < list.length; i++) {
             if (list[i] && list[i].isPlaying)
                 return list[i];
         }
-        for (var j = 0; j < list.length; j++) {
+        for (let j = 0; j < list.length; j++) {
             if (list[j] && (list[j].trackTitle || "").length > 0)
                 return list[j];
         }

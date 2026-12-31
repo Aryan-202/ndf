@@ -1,7 +1,7 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Io
 import "../../assets"
 import "../../components"
 import "../../services"
@@ -39,7 +39,7 @@ ColumnLayout {
         "};"
 
     function saveStateJson() {
-        var state = JSON.stringify({
+        const state = JSON.stringify({
             mode: Colors.mode,
             glassOpacity: Number(Colors.glassOpacity.toFixed(2)),
             borderOpacity: Number(Colors.borderOpacity.toFixed(2)),
@@ -54,7 +54,7 @@ ColumnLayout {
             showTogglesCard: ShellState.showTogglesCard,
             showWeatherCard: ShellState.showWeatherCard
         }, null, 2);
-        var escaped = state.replace(/'/g, "'\\''");
+        const escaped = state.replace(/'/g, "'\\''");
         Quickshell.execDetached([
             "sh", "-c",
             "dir=\"${XDG_CONFIG_HOME:-$HOME/.config}/ndf\"; mkdir -p \"$dir\" && printf '%s\\n' '" + escaped + "' > \"$dir/state.json\""
@@ -122,18 +122,19 @@ ColumnLayout {
                     model: root.accentPalette
 
                     delegate: Rectangle {
+                        id: swatch
                         required property var modelData
                         width: 24
                         height: 24
                         radius: 12
-                        color: modelData.color
-                        border.width: Colors.accentPrimary.toString().toLowerCase() === modelData.color.toLowerCase() ? 2 : 1
-                        border.color: Colors.accentPrimary.toString().toLowerCase() === modelData.color.toLowerCase() ? "#ffffff" : Colors.borderGlass
+                        color: swatch.modelData.color
+                        border.width: Colors.accentPrimary.toString().toLowerCase() === swatch.modelData.color.toLowerCase() ? 2 : 1
+                        border.color: Colors.accentPrimary.toString().toLowerCase() === swatch.modelData.color.toLowerCase() ? "#ffffff" : Colors.borderGlass
 
                         MouseArea {
                             anchors.fill: parent
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: Colors.setAccent(modelData.color)
+                            onClicked: Colors.setAccent(swatch.modelData.color)
                         }
                     }
                 }

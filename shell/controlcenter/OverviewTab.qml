@@ -50,6 +50,7 @@ ColumnLayout {
             ]
 
             delegate: Rectangle {
+                id: bentoCard
                 required property var modelData
                 Layout.fillWidth: true
                 height: 82
@@ -64,7 +65,7 @@ ColumnLayout {
                     spacing: 2
 
                     Text {
-                        text: modelData.label
+                        text: bentoCard.modelData.label
                         color: Colors.textMuted
                         font.family: Fonts.ui
                         font.pixelSize: Fonts.sizeMicro
@@ -73,8 +74,8 @@ ColumnLayout {
                     }
 
                     Text {
-                        text: modelData.value
-                        color: modelData.color
+                        text: bentoCard.modelData.value
+                        color: bentoCard.modelData.color
                         font.family: Fonts.mono
                         font.pixelSize: Fonts.sizeLarge
                         font.weight: Fonts.weightBold
@@ -82,7 +83,7 @@ ColumnLayout {
                     }
 
                     Text {
-                        text: modelData.sub
+                        text: bentoCard.modelData.sub
                         color: Colors.textSecondary
                         font.family: Fonts.mono
                         font.pixelSize: Fonts.sizeMicro

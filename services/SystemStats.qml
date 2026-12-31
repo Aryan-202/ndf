@@ -10,7 +10,7 @@ QtObject {
     id: root
 
     readonly property string _telemetryScript: {
-        var u = Qt.resolvedUrl("../scripts/telemetry.sh").toString();
+        const u = Qt.resolvedUrl("../scripts/telemetry.sh").toString();
         return u.indexOf("file://") === 0 ? decodeURIComponent(u.slice(7)) : u;
     }
 
@@ -54,7 +54,7 @@ QtObject {
     signal historyUpdated()
 
     function _pushSample(arr, value) {
-        var next = arr ? arr.slice() : [];
+        const next = arr ? arr.slice() : [];
         next.push(value);
         while (next.length > maxSamples)
             next.shift();
@@ -72,9 +72,9 @@ QtObject {
     function formatUptime(sec) {
         if (sec <= 0)
             return "—";
-        var d = Math.floor(sec / 86400);
-        var h = Math.floor((sec % 86400) / 3600);
-        var m = Math.floor((sec % 3600) / 60);
+        const d = Math.floor(sec / 86400);
+        const h = Math.floor((sec % 86400) / 3600);
+        const m = Math.floor((sec % 3600) / 60);
         if (d > 0)
             return d + "d " + h + "h";
         if (h > 0)
@@ -151,7 +151,7 @@ QtObject {
 
     function _loadDefaultKeybinds() {
         keybindsModel.clear();
-        var defaults = [
+        const defaults = [
             { combo: "Super + Space", action: "Open ndf Command Palette" },
             { combo: "Super + D", action: "Open System Dashboard" },
             { combo: "Super + K", action: "Toggle Keybinds Overlay" },
@@ -163,7 +163,7 @@ QtObject {
             { combo: "Super + Shift + 1–9", action: "Move Window to Workspace" },
             { combo: "Super + F", action: "Toggle Fullscreen" }
         ];
-        for (var i = 0; i < defaults.length; i++)
+        for (let i = 0; i < defaults.length; i++)
             keybindsModel.append(defaults[i]);
     }
 
@@ -184,27 +184,27 @@ QtObject {
         command: ["sh", root._telemetryScript]
         stdout: StdioCollector {
             onStreamFinished: {
-                var nowMs = Date.now();
-                var dtSec = root._prevSampleMs > 0 ? Math.max(0.2, (nowMs - root._prevSampleMs) / 1000.0) : 2.0;
-                var lines = text.split("\n");
-                for (var i = 0; i < lines.length; i++) {
-                    var line = lines[i].trim();
+                const nowMs = Date.now();
+                const dtSec = root._prevSampleMs > 0 ? Math.max(0.2, (nowMs - root._prevSampleMs) / 1000.0) : 2.0;
+                const lines = text.split("\n");
+                for (let i = 0; i < lines.length; i++) {
+                    const line = lines[i].trim();
                     if (line.indexOf("CPU=") === 0) {
-                        var c = line.slice(4).split(/\s+/).map(Number);
+                        const c = line.slice(4).split(/\s+/).map(Number);
                         if (c.length >= 4) {
-                            var idle = c[3] + (c[4] || 0);
-                            var total = 0;
-                            for (var j = 0; j < c.length; j++) total += (c[j] || 0);
+                            const idle = c[3] + (c[4] || 0);
+                            let total = 0;
+                            for (let j = 0; j < c.length; j++) total += (c[j] || 0);
                             if (root._prevCpuTotal > 0 && total > root._prevCpuTotal) {
-                                var dTotal = total - root._prevCpuTotal;
-                                var dIdle = idle - root._prevCpuIdle;
+                                const dTotal = total - root._prevCpuTotal;
+                                const dIdle = idle - root._prevCpuIdle;
                                 root.cpuUsage = Math.max(0, Math.min(100, ((dTotal - dIdle) / dTotal) * 100));
                             }
                             root._prevCpuTotal = total;
                             root._prevCpuIdle = idle;
                         }
                     } else if (line.indexOf("MEM=") === 0) {
-                        var m = line.slice(4).split(/\s+/).map(Number);
+                        const m = line.slice(4).split(/\s+/).map(Number);
                         if (m.length >= 2 && m[0] > 0) {
                             root.memTotalGb = m[0] / 1048576.0;
                             root.memUsedGb = m[1] / 1048576.0;
@@ -216,16 +216,16 @@ QtObject {
                         root.tempCelsius = parseInt(line.slice(5), 10);
                         if (isNaN(root.tempCelsius)) root.tempCelsius = -1;
                     } else if (line.indexOf("DISK=") === 0) {
-                        var d = line.slice(5).split(/\s+/);
+                        const d = line.slice(5).split(/\s+/);
                         if (d.length >= 3) {
-                            var dTot = parseFloat(d[0]) || 0;
-                            var dUsed = parseFloat(d[1]) || 0;
+                            const dTot = parseFloat(d[0]) || 0;
+                            const dUsed = parseFloat(d[1]) || 0;
                             root.diskTotalGb = dTot / 1073741824.0;
                             root.diskUsedGb = dUsed / 1073741824.0;
                             root.diskUsage = dTot > 0 ? (dUsed / dTot) * 100.0 : 0;
                         }
                     } else if (line.indexOf("NET=") === 0) {
-                        var n = line.slice(4).split(/\s+/).map(Number);
+                        const n = line.slice(4).split(/\s+/).map(Number);
                         if (n.length >= 2) {
                             if (root._prevNetRx > 0 && n[0] >= root._prevNetRx)
                                 root.netDownBps = (n[0] - root._prevNetRx) / dtSec;
@@ -235,7 +235,7 @@ QtObject {
                             root._prevNetTx = n[1];
                         }
                     } else if (line.indexOf("GPU=") === 0) {
-                        var gVal = parseFloat(line.slice(4));
+                        const gVal = parseFloat(line.slice(4));
                         root.gpuUsage = isNaN(gVal) ? -1 : gVal;
                     }
                 }
@@ -254,12 +254,12 @@ QtObject {
         stdout: StdioCollector {
             onStreamFinished: {
                 root.processesModel.clear();
-                var lines = text.split("\n");
-                var count = 0;
-                for (var i = 0; i < lines.length && count < 18; i++) {
-                    var line = lines[i].trim();
+                const lines = text.split("\n");
+                let count = 0;
+                for (let i = 0; i < lines.length && count < 18; i++) {
+                    const line = lines[i].trim();
                     if (!line) continue;
-                    var parts = line.split(/\s+/);
+                    const parts = line.split(/\s+/);
                     if (parts.length < 4) continue;
                     root.processesModel.append({
                         pid: parts[0],
@@ -278,11 +278,11 @@ QtObject {
         stdout: StdioCollector {
             onStreamFinished: {
                 root.servicesModel.clear();
-                var lines = text.split("\n");
-                for (var i = 0; i < lines.length; i++) {
-                    var line = lines[i].trim();
+                const lines = text.split("\n");
+                for (let i = 0; i < lines.length; i++) {
+                    const line = lines[i].trim();
                     if (!line) continue;
-                    var parts = line.split(/\s+/);
+                    const parts = line.split(/\s+/);
                     if (parts.length < 4) continue;
                     root.servicesModel.append({
                         unit: parts[0],
@@ -300,15 +300,15 @@ QtObject {
         stdout: StdioCollector {
             onStreamFinished: {
                 root.disksModel.clear();
-                var lines = text.split("\n");
-                for (var i = 1; i < lines.length; i++) {
-                    var line = lines[i].trim();
+                const lines = text.split("\n");
+                for (let i = 1; i < lines.length; i++) {
+                    const line = lines[i].trim();
                     if (!line) continue;
-                    var parts = line.split(/\s+/);
-                    var n = parts.length;
+                    const parts = line.split(/\s+/);
+                    const n = parts.length;
                     if (n < 5) continue;
-                    var mount = parts[n - 1];
-                    var pct = parseInt(parts[n - 2].replace("%", ""), 10) || 0;
+                    const mount = parts[n - 1];
+                    const pct = parseInt(parts[n - 2].replace("%", ""), 10) || 0;
                     root.disksModel.append({
                         fs: n >= 6 ? parts[0] : mount,
                         size: parts[n - 5],
@@ -334,24 +334,24 @@ QtObject {
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
-                    var arr = JSON.parse(text || "[]");
+                    const arr = JSON.parse(text || "[]");
                     if (!Array.isArray(arr) || arr.length === 0) {
                         root._loadDefaultKeybinds();
                         return;
                     }
                     root.keybindsModel.clear();
-                    var modNames = function(mask) {
-                        var out = [];
+                    const modNames = function(mask) {
+                        const out = [];
                         if (mask & 64) out.push("Super");
                         if (mask & 4) out.push("Ctrl");
                         if (mask & 8) out.push("Alt");
                         if (mask & 1) out.push("Shift");
                         return out;
                     };
-                    var limit = Math.min(arr.length, 40);
-                    for (var i = 0; i < limit; i++) {
-                        var b = arr[i];
-                        var keys = modNames(b.modmask || 0);
+                    const limit = Math.min(arr.length, 40);
+                    for (let i = 0; i < limit; i++) {
+                        const b = arr[i];
+                        const keys = modNames(b.modmask || 0);
                         if (b.key) keys.push(b.key);
                         root.keybindsModel.append({
                             combo: keys.join(" + "),
@@ -369,7 +369,7 @@ QtObject {
         command: ["sh", "-c", "command -v curl >/dev/null 2>&1 && curl -fsS --max-time 4 'https://wttr.in/?format=%c+%t' 2>/dev/null || true"]
         stdout: StdioCollector {
             onStreamFinished: {
-                var val = text.trim();
+                const val = text.trim();
                 if (val.length > 0 && val.length < 40)
                     root.weatherText = val;
             }

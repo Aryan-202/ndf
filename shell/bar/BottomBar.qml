@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -77,7 +78,7 @@ Variants {
             repeat: true
             running: dockWindow.visible
             onTriggered: {
-                var now = new Date();
+                const now = new Date();
                 dockWindow.currentTime = Qt.formatTime(now, "HH:mm");
                 dockWindow.currentDate = Qt.formatDate(now, "d MMM");
             }

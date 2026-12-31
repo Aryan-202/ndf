@@ -28,10 +28,10 @@ QtObject {
     function setBrightness(nextVal) {
         if (!available)
             return;
-        var clamped = Math.max(0.05, Math.min(1.0, nextVal));
-        var pct = Math.round(clamped * 100);
+        const clamped = Math.max(0.05, Math.min(1.0, nextVal));
+        const pct = Math.round(clamped * 100);
         Quickshell.execDetached(["brightnessctl", "set", pct + "%"]);
-        var changed = Math.abs(clamped - brightness) >= 0.01;
+        const changed = Math.abs(clamped - brightness) >= 0.01;
         brightness = clamped;
         if (_initialized && changed)
             osdChanged(brightness);
@@ -46,10 +46,10 @@ QtObject {
         stdout: StdioCollector {
             onStreamFinished: {
                 root._probeDone = true;
-                var line = text.trim();
+                const line = text.trim();
                 root.available = line.length > 0 && line.indexOf(",") !== -1;
                 if (root.available) {
-                    var pctMatch = line.match(/,(\d+)%,/);
+                    const pctMatch = line.match(/,(\d+)%,/);
                     if (pctMatch)
                         root.brightness = Math.max(0.0, Math.min(1.0, parseInt(pctMatch[1], 10) / 100.0));
                     root._initialized = true;
@@ -62,12 +62,12 @@ QtObject {
         command: ["brightnessctl", "-m"]
         stdout: StdioCollector {
             onStreamFinished: {
-                var line = text.split("\n")[0].trim();
-                var pctMatch = line.match(/,(\d+)%,/);
+                const line = text.split("\n")[0].trim();
+                const pctMatch = line.match(/,(\d+)%,/);
                 if (!pctMatch)
                     return;
-                var next = Math.max(0.0, Math.min(1.0, parseInt(pctMatch[1], 10) / 100.0));
-                var changed = Math.abs(next - root.brightness) >= 0.01;
+                const next = Math.max(0.0, Math.min(1.0, parseInt(pctMatch[1], 10) / 100.0));
+                const changed = Math.abs(next - root.brightness) >= 0.01;
                 root.brightness = next;
                 if (root._initialized && changed)
                     root.osdChanged(next);

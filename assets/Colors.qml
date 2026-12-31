@@ -157,7 +157,7 @@ QtObject {
     }
 
     function _evaluateAutoDark() {
-        var hour = new Date().getHours();
+        const hour = new Date().getHours();
         return hour >= autoDarkStartHour || hour < autoLightStartHour;
     }
 
@@ -170,7 +170,7 @@ QtObject {
     }
 
     function mix(c1, c2, t) {
-        var k = clamp(t, 0.0, 1.0);
+        const k = clamp(t, 0.0, 1.0);
         return Qt.rgba(
             c1.r + (c2.r - c1.r) * k,
             c1.g + (c2.g - c1.g) * k,

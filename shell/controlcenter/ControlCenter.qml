@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -41,10 +42,10 @@ PanelWindow {
 
     // Reusable inline circular connectivity toggle
     component CircleToggle: Item {
+        id: circleRoot
         property string iconName: ""
         property bool active: false
         property color activeColor: Colors.accentActiveCircle
-        property string tip: ""
         signal clicked()
 
         width: 48
@@ -58,13 +59,13 @@ PanelWindow {
         Rectangle {
             anchors.fill: parent
             radius: width / 2
-            color: active
-                ? activeColor
+            color: circleRoot.active
+                ? circleRoot.activeColor
                 : (cMouse.containsMouse
                     ? Qt.rgba(1.0, 1.0, 1.0, 0.24)
                     : (Colors.isDark ? Qt.rgba(1.0, 1.0, 1.0, 0.16) : Qt.rgba(0.08, 0.09, 0.12, 0.10)))
             border.width: 1
-            border.color: active ? Qt.rgba(1.0, 1.0, 1.0, 0.35) : Colors.borderGlassOuter
+            border.color: circleRoot.active ? Qt.rgba(1.0, 1.0, 1.0, 0.35) : Colors.borderGlassOuter
             antialiasing: true
 
             Behavior on color {
@@ -73,9 +74,9 @@ PanelWindow {
 
             GlassIcon {
                 anchors.centerIn: parent
-                name: iconName
+                name: circleRoot.iconName
                 size: 19
-                color: active ? "#FFFFFF" : Colors.textPrimary
+                color: circleRoot.active ? "#FFFFFF" : Colors.textPrimary
             }
         }
 
@@ -84,7 +85,7 @@ PanelWindow {
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: parent.clicked()
+            onClicked: circleRoot.clicked()
         }
     }
 

@@ -32,7 +32,7 @@ QtObject {
     function toggle() {
         if (!available)
             return;
-        var next = !enabled;
+        const next = !enabled;
         Quickshell.execDetached(["bluetoothctl", "power", next ? "on" : "off"]);
         enabled = next;
         if (!next) {
@@ -72,7 +72,7 @@ QtObject {
                     root.connected = false;
                     return;
                 }
-                var powered = /Powered:\s*yes/i.test(text);
+                const powered = /Powered:\s*yes/i.test(text);
                 if (root._initialized && powered !== root.enabled)
                     root.stateNotification(powered ? "Bluetooth On" : "Bluetooth Off", powered ? "Adapter active" : "Adapter powered off", powered);
                 root.enabled = powered;
@@ -85,12 +85,12 @@ QtObject {
         command: ["bluetoothctl", "devices", "Connected"]
         stdout: StdioCollector {
             onStreamFinished: {
-                var lines = text.split("\n").filter(function(l) { return l.indexOf("Device ") === 0; });
-                var prevCount = root.connectedCount;
+                const lines = text.split("\n").filter(function(l) { return l.indexOf("Device ") === 0; });
+                const prevCount = root.connectedCount;
                 root.connectedCount = lines.length;
                 root.connected = lines.length > 0;
                 if (lines.length > 0) {
-                    var parts = lines[0].trim().split(" ");
+                    const parts = lines[0].trim().split(" ");
                     root.connectedName = parts.slice(2).join(" ");
                     if (root._initialized && prevCount === 0)
                         root.stateNotification("Bluetooth Connected", root.connectedName, true);

@@ -14,9 +14,9 @@ ShellRoot {
     id: root
 
     // Eagerly instantiate background coordinators so OSD, telemetry & D-Bus notifications stay active
-    readonly property var _osdService: OsdService
-    readonly property var _notificationService: NotificationService
-    readonly property var _systemStats: SystemStats
+    readonly property OsdService _osdService: OsdService
+    readonly property NotificationService _notificationService: NotificationService
+    readonly property SystemStats _systemStats: SystemStats
 
     // Load declarative or saved user preferences from ${XDG_CONFIG_HOME:-$HOME/.config}/ndf/state.json
     Process {
@@ -25,21 +25,21 @@ ShellRoot {
         command: ["sh", "-c", "cat \"${XDG_CONFIG_HOME:-$HOME/.config}/ndf/state.json\" 2>/dev/null || true"]
         stdout: StdioCollector {
             onStreamFinished: {
-                var raw = text.trim();
+                const raw = text.trim();
                 if (!raw)
                     return;
                 try {
-                    var cfg = JSON.parse(raw);
+                    const cfg = JSON.parse(raw);
                     if (cfg.mode === "dark" || cfg.mode === "light" || cfg.mode === "auto")
                         Colors.setMode(cfg.mode);
                     if (typeof cfg.glassOpacity === "number")
-                        Colors.glassOpacity = Colors.clamp(cfg.glassOpacity, 0.20, 0.95);
+                        Colors.glassOpacity = Colors.clamp(cfg.glassOpacity, 0.15, 1.00);
                     if (typeof cfg.borderOpacity === "number")
-                        Colors.borderOpacity = Colors.clamp(cfg.borderOpacity, 0.04, 0.40);
+                        Colors.borderOpacity = Colors.clamp(cfg.borderOpacity, 0.08, 0.65);
                     if (typeof cfg.blurIntensity === "number")
                         Colors.blurIntensity = Colors.clamp(cfg.blurIntensity, 0.0, 1.0);
                     if (typeof cfg.cornerRadius === "number")
-                        Colors.cornerRadius = Math.round(Colors.clamp(cfg.cornerRadius, 4, 28));
+                        Colors.cornerRadius = Math.round(Colors.clamp(cfg.cornerRadius, 6, 30));
                     if (typeof cfg.accent === "string" && cfg.accent.length > 0)
                         Colors.setAccent(cfg.accent);
                     if (typeof cfg.widgetsVisible === "boolean")
@@ -80,7 +80,7 @@ ShellRoot {
         }
 
         function dashboard(tab: string): void {
-            var map = {
+            const map = {
                 "overview": 0,
                 "processes": 1,
                 "storage": 2,
@@ -88,7 +88,7 @@ ShellRoot {
                 "keybinds": 4,
                 "appearance": 5
             };
-            var idx = (tab && map[tab.toLowerCase()] !== undefined) ? map[tab.toLowerCase()] : 0;
+            const idx = (tab && map[tab.toLowerCase()] !== undefined) ? map[tab.toLowerCase()] : 0;
             ShellState.toggleDashboard(idx);
         }
 

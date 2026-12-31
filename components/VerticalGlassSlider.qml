@@ -23,10 +23,10 @@ Item {
 
     // Normalize safely (supports both 0..1 floats and accidental 0..100 percentages)
     readonly property real normalized: {
-        var span = to - from;
+        const span = to - from;
         if (span <= 0)
             return 0.0;
-        var v = (to <= 1.0 && value > 1.5) ? (value / 100.0) : value;
+        const v = (to <= 1.0 && value > 1.5) ? (value / 100.0) : value;
         return Colors.clamp((v - from) / span, 0.0, 1.0);
     }
 
@@ -49,8 +49,8 @@ Item {
     }
 
     function _updateFromY(yPos) {
-        var ratio = Colors.clamp(1.0 - (yPos / Math.max(1, height)), 0.0, 1.0);
-        var next = Colors.clamp(from + ratio * (to - from), from, to);
+        const ratio = Colors.clamp(1.0 - (yPos / Math.max(1, height)), 0.0, 1.0);
+        const next = Colors.clamp(from + ratio * (to - from), from, to);
         if (Math.abs(next - value) >= 0.004) {
             value = next;
             moved(next);
@@ -83,16 +83,16 @@ Item {
         Component.onCompleted: requestPaint()
 
         onPaint: {
-            var ctx = getContext("2d");
-            var w = width;
-            var h = height;
+            const ctx = getContext("2d");
+            const w = width;
+            const h = height;
             ctx.clearRect(0, 0, w, h);
 
-            var v = Math.max(0.0, Math.min(1.0, root.displayValue));
+            const v = Math.max(0.0, Math.min(1.0, root.displayValue));
             if (v <= 0.001 || w <= 2 || h <= 2)
                 return;
 
-            var r = Math.min(w / 2, h / 2);
+            const r = Math.min(w / 2, h / 2);
             ctx.save();
             ctx.beginPath();
             ctx.arc(r, r, r, Math.PI, Math.PI * 2, false);
@@ -101,8 +101,8 @@ Item {
             ctx.closePath();
             ctx.clip();
 
-            var fillH = h * v;
-            var c = root.fillColor;
+            const fillH = h * v;
+            const c = root.fillColor;
             ctx.fillStyle = "rgba(" + Math.round(c.r * 255) + "," + Math.round(c.g * 255) + "," + Math.round(c.b * 255) + "," + c.a.toFixed(3) + ")";
             ctx.fillRect(0, h - fillH, w, fillH);
             ctx.restore();
@@ -146,8 +146,8 @@ Item {
                 root._updateFromY(mouse.y);
         }
         onWheel: function(wheel) {
-            var delta = wheel.angleDelta.y > 0 ? 0.05 : -0.05;
-            var next = Colors.clamp(root.value + delta * (root.to - root.from), root.from, root.to);
+            const delta = wheel.angleDelta.y > 0 ? 0.05 : -0.05;
+            const next = Colors.clamp(root.value + delta * (root.to - root.from), root.from, root.to);
             if (next !== root.value) {
                 root.value = next;
                 root.moved(next);

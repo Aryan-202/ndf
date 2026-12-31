@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import "../../assets"
@@ -77,7 +78,7 @@ GlassPanel {
         repeat: true
         running: true
         onTriggered: {
-            var now = new Date();
+            const now = new Date();
             root.currentTime = Qt.formatTime(now, "HH:mm");
             root.currentDateShort = Qt.formatDate(now, "d MMM");
             root.currentDateLong = Qt.formatDate(now, "dddd, d MMMM");
@@ -204,24 +205,25 @@ GlassPanel {
             Repeater {
                 model: 3
                 delegate: Rectangle {
+                    id: eqBar
                     required property int index
                     width: 3
                     radius: 1.5
                     color: Colors.accentPrimary
                     anchors.verticalCenter: parent.verticalCenter
-                    height: MediaService.isPlaying ? (index === 1 ? 13 : 9) : 4
+                    height: MediaService.isPlaying ? (eqBar.index === 1 ? 13 : 9) : 4
 
                     SequentialAnimation on height {
                         running: MediaService.isPlaying && root.stateMode === "media_compact"
                         loops: Animation.Infinite
                         NumberAnimation {
-                            to: index === 0 ? 12 : (index === 1 ? 6 : 13)
-                            duration: 280 + index * 90
+                            to: eqBar.index === 0 ? 12 : (eqBar.index === 1 ? 6 : 13)
+                            duration: 280 + eqBar.index * 90
                             easing.type: Easing.InOutSine
                         }
                         NumberAnimation {
-                            to: index === 0 ? 5 : (index === 1 ? 14 : 6)
-                            duration: 280 + index * 90
+                            to: eqBar.index === 0 ? 5 : (eqBar.index === 1 ? 14 : 6)
+                            duration: 280 + eqBar.index * 90
                             easing.type: Easing.InOutSine
                         }
                     }

@@ -23,7 +23,7 @@ GlassPanel {
         repeat: true
         running: true
         onTriggered: {
-            var now = new Date();
+            const now = new Date();
             root.timeStr = Qt.formatTime(now, "HH:mm");
             root.secStr = Qt.formatTime(now, "ss");
             root.dateStr = Qt.formatDate(now, "dddd, d MMMM");

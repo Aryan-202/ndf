@@ -77,7 +77,7 @@ QtObject {
     }
 
     function toggleCommandPalette() {
-        var next = !commandPaletteOpen;
+        const next = !commandPaletteOpen;
         commandPaletteOpen = next;
         if (next) {
             controlCenterOpen = false;

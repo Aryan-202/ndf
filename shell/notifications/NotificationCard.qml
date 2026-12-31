@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import "../../assets"
@@ -29,7 +30,7 @@ GlassPanel {
 
     readonly property var parsedActions: {
         try {
-            var arr = JSON.parse(actionsJson || "[]");
+            const arr = JSON.parse(actionsJson || "[]");
             return Array.isArray(arr) ? arr : [];
         } catch (e) {
             return [];

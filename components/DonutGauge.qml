@@ -25,12 +25,12 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
 
         onPaint: {
-            var ctx = getContext("2d");
+            const ctx = getContext("2d");
             ctx.clearRect(0, 0, width, height);
-            var cx = width / 2;
-            var cy = height / 2;
-            var r = Math.min(cx, cy) - root.strokeWidth;
-            var start = -Math.PI / 2;
+            const cx = width / 2;
+            const cy = height / 2;
+            const r = Math.min(cx, cy) - root.strokeWidth;
+            const start = -Math.PI / 2;
 
             // Track ring
             ctx.beginPath();
@@ -42,7 +42,7 @@ Item {
             if (!root.available)
                 return;
 
-            var ratio = Math.max(0.0, Math.min(1.0, root.value / 100.0));
+            const ratio = Math.max(0.0, Math.min(1.0, root.value / 100.0));
             if (ratio > 0.001) {
                 ctx.beginPath();
                 ctx.arc(cx, cy, r, start, start + Math.PI * 2 * ratio, false);

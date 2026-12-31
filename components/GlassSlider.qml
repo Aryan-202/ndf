@@ -21,7 +21,7 @@ Item {
     opacity: enabled ? 1.0 : 0.45
 
     readonly property real normalized: {
-        var span = to - from;
+        const span = to - from;
         if (span <= 0)
             return 0;
         return Colors.clamp((value - from) / span, 0.0, 1.0);
@@ -31,8 +31,8 @@ Item {
     readonly property bool dragging: mouseArea.pressed
 
     function _updateFromX(xPos) {
-        var ratio = Colors.clamp(xPos / Math.max(1, width), 0.0, 1.0);
-        var next = from + ratio * (to - from);
+        const ratio = Colors.clamp(xPos / Math.max(1, width), 0.0, 1.0);
+        let next = from + ratio * (to - from);
         if (stepSize > 0)
             next = Math.round(next / stepSize) * stepSize;
         next = Colors.clamp(next, from, to);
@@ -113,9 +113,9 @@ Item {
                 root._updateFromX(mouse.x);
         }
         onWheel: function(wheel) {
-            var delta = wheel.angleDelta.y > 0 ? 1 : -1;
-            var step = root.stepSize > 0 ? root.stepSize : (root.to - root.from) * 0.05;
-            var next = Colors.clamp(root.value + delta * step, root.from, root.to);
+            const delta = wheel.angleDelta.y > 0 ? 1 : -1;
+            const step = root.stepSize > 0 ? root.stepSize : (root.to - root.from) * 0.05;
+            const next = Colors.clamp(root.value + delta * step, root.from, root.to);
             if (next !== root.value) {
                 root.value = next;
                 root.moved(next);

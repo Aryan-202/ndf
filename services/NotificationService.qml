@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 pragma Singleton
 import QtQuick
 import Quickshell.Services.Notifications
@@ -42,11 +43,11 @@ QtObject {
     }
 
     function _extractActions(notif) {
-        var list = [];
+        const list = [];
         if (!notif || !notif.actions)
             return list;
-        for (var i = 0; i < notif.actions.length; i++) {
-            var a = notif.actions[i];
+        for (let i = 0; i < notif.actions.length; i++) {
+            const a = notif.actions[i];
             if (a && a.text)
                 list.push({ id: a.identifier || String(i), label: a.text });
         }
@@ -54,7 +55,7 @@ QtObject {
     }
 
     function _findIndex(model, entryId) {
-        for (var i = 0; i < model.count; i++) {
+        for (let i = 0; i < model.count; i++) {
             if (model.get(i).entryId === entryId)
                 return i;
         }
@@ -63,13 +64,13 @@ QtObject {
 
     function _schedulePopupExpire(entryId, timeoutMs) {
         _stopPopupTimer(entryId);
-        var duration = (timeoutMs && timeoutMs > 0) ? timeoutMs : defaultTimeoutMs;
+        let duration = (timeoutMs && timeoutMs > 0) ? timeoutMs : defaultTimeoutMs;
         if (duration < 1500)
             duration = 1500;
-        var timer = popupTimerComponent.createObject(root, {
+        const timer = popupTimerComponent.createObject(root, {
             entryId: entryId,
             interval: duration
-        });
+        }) as Timer;
         if (timer) {
             _popupTimers[entryId] = timer;
             timer.start();
@@ -77,7 +78,7 @@ QtObject {
     }
 
     function _stopPopupTimer(entryId) {
-        var t = _popupTimers[entryId];
+        const t = _popupTimers[entryId];
         if (t) {
             t.stop();
             t.destroy();
@@ -86,22 +87,22 @@ QtObject {
     }
 
     function pausePopup(entryId) {
-        var t = _popupTimers[entryId];
+        const t = _popupTimers[entryId];
         if (t)
             t.stop();
     }
 
     function resumePopup(entryId) {
-        var t = _popupTimers[entryId];
+        const t = _popupTimers[entryId];
         if (t)
             t.restart();
     }
 
     function addEntry(appName, summary, body, urgencyStr, iconStr, timeoutMs, liveNotif) {
-        var entryId = _nextSeq++;
-        var actionsJson = JSON.stringify(_extractActions(liveNotif));
+        const entryId = _nextSeq++;
+        const actionsJson = JSON.stringify(_extractActions(liveNotif));
 
-        var entry = {
+        const entry = {
             entryId: entryId,
             appName: appName || "System",
             summary: summary || "",
@@ -121,8 +122,8 @@ QtObject {
         // Insert into history (newest first)
         history.insert(0, entry);
         while (history.count > maxHistory) {
-            var oldEntry = history.get(history.count - 1);
-            var oldId = oldEntry.entryId;
+            const oldEntry = history.get(history.count - 1);
+            const oldId = oldEntry.entryId;
             history.remove(history.count - 1);
             if (_findIndex(popups, oldId) === -1)
                 _releaseLiveRef(oldId);
@@ -133,11 +134,11 @@ QtObject {
             unreadCount += 1;
 
         // Show floating toast unless DND suppresses non-critical notifications
-        var showToast = !dnd || urgencyStr === "critical";
+        const showToast = !dnd || urgencyStr === "critical";
         if (showToast) {
             popups.insert(0, entry);
             while (popups.count > maxPopups) {
-                var evicted = popups.get(popups.count - 1);
+                const evicted = popups.get(popups.count - 1);
                 _stopPopupTimer(evicted.entryId);
                 popups.remove(popups.count - 1);
             }
@@ -154,7 +155,7 @@ QtObject {
     }
 
     function _releaseLiveRef(entryId) {
-        var ref = _liveRefs[entryId];
+        const ref = _liveRefs[entryId];
         if (ref) {
             delete _liveRefs[entryId];
             try {
@@ -165,17 +166,17 @@ QtObject {
 
     function dismissPopup(entryId) {
         _stopPopupTimer(entryId);
-        var idx = _findIndex(popups, entryId);
+        const idx = _findIndex(popups, entryId);
         if (idx !== -1)
             popups.remove(idx);
     }
 
     function removeHistoryItem(entryId) {
         dismissPopup(entryId);
-        var idx = _findIndex(history, entryId);
+        const idx = _findIndex(history, entryId);
         if (idx !== -1)
             history.remove(idx);
-        var ref = _liveRefs[entryId];
+        const ref = _liveRefs[entryId];
         if (ref) {
             try { ref.dismiss(); } catch (e) {}
             _releaseLiveRef(entryId);
@@ -183,11 +184,11 @@ QtObject {
     }
 
     function clearHistory() {
-        for (var id in _popupTimers)
+        for (const id of Object.keys(_popupTimers))
             _stopPopupTimer(id);
         popups.clear();
         history.clear();
-        for (var refId in _liveRefs) {
+        for (const refId of Object.keys(_liveRefs)) {
             try { _liveRefs[refId].dismiss(); } catch (e) {}
         }
         _liveRefs = ({});
@@ -202,8 +203,8 @@ QtObject {
         dnd = !dnd;
         if (dnd) {
             // Hide active non-critical popups immediately when enabling DND
-            for (var i = popups.count - 1; i >= 0; i--) {
-                var item = popups.get(i);
+            for (let i = popups.count - 1; i >= 0; i--) {
+                const item = popups.get(i);
                 if (item.urgency !== "critical") {
                     _stopPopupTimer(item.entryId);
                     popups.remove(i);
@@ -213,10 +214,10 @@ QtObject {
     }
 
     function invokeAction(entryId, actionId) {
-        var ref = _liveRefs[entryId];
+        const ref = _liveRefs[entryId];
         if (!ref || !ref.actions)
             return;
-        for (var i = 0; i < ref.actions.length; i++) {
+        for (let i = 0; i < ref.actions.length; i++) {
             if (ref.actions[i] && ref.actions[i].identifier === actionId) {
                 try { ref.actions[i].invoke(); } catch (e) {}
                 dismissPopup(entryId);
@@ -227,9 +228,10 @@ QtObject {
 
     property Component popupTimerComponent: Component {
         Timer {
+            id: expireTimer
             property int entryId: -1
             repeat: false
-            onTriggered: root.dismissPopup(entryId)
+            onTriggered: root.dismissPopup(expireTimer.entryId)
         }
     }
 
@@ -243,8 +245,8 @@ QtObject {
         persistenceSupported: true
 
         onNotification: function(notif) {
-            var timeoutMs = notif.expireTimeout > 0 ? notif.expireTimeout : root.defaultTimeoutMs;
-            var iconStr = notif.image || notif.appIcon || "";
+            const timeoutMs = notif.expireTimeout > 0 ? notif.expireTimeout : root.defaultTimeoutMs;
+            const iconStr = notif.image || notif.appIcon || "";
             root.addEntry(
                 notif.appName,
                 notif.summary,

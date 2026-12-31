@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -58,30 +59,30 @@ PanelWindow {
             return iconName;
         if (iconName.indexOf("/") === 0)
             return "file://" + iconName;
-        var resolved = Quickshell.iconPath(iconName, true);
+        const resolved = Quickshell.iconPath(iconName, true);
         return resolved ? resolved : "";
     }
 
     readonly property var filteredItems: {
-        var q = query.trim().toLowerCase();
-        var source = builtInItems.concat(allItems);
+        const q = query.trim().toLowerCase();
+        const source = builtInItems.concat(allItems);
         if (!q)
             return source.slice(0, 12);
 
-        var scored = [];
-        for (var i = 0; i < source.length; i++) {
-            var item = source[i];
-            var hay = (item.label + " " + (item.subtitle || "")).toLowerCase();
-            var idx = hay.indexOf(q);
-            var score = -1;
+        const scored = [];
+        for (let i = 0; i < source.length; i++) {
+            const item = source[i];
+            const hay = (item.label + " " + (item.subtitle || "")).toLowerCase();
+            const idx = hay.indexOf(q);
+            let score = -1;
             if (idx === 0)
                 score = 1000;
             else if (idx > 0)
                 score = 500 - idx;
             else {
                 // Lightweight subsequence fuzzy match
-                var qi = 0;
-                for (var hi = 0; hi < hay.length && qi < q.length; hi++) {
+                let qi = 0;
+                for (let hi = 0; hi < hay.length && qi < q.length; hi++) {
                     if (hay.charAt(hi) === q.charAt(qi))
                         qi++;
                 }
@@ -120,7 +121,7 @@ PanelWindow {
             return;
         }
 
-        var k = item.key || "";
+        const k = item.key || "";
         if (k.indexOf("dash:") === 0) {
             ShellState.openDashboard(parseInt(k.slice(5), 10));
         } else if (k === "cc:1") {
@@ -162,12 +163,12 @@ PanelWindow {
         ]
         stdout: StdioCollector {
             onStreamFinished: {
-                var lines = text.split("\n");
-                var apps = [];
-                for (var i = 0; i < lines.length; i++) {
-                    var line = lines[i].trim();
+                const lines = text.split("\n");
+                const apps = [];
+                for (let i = 0; i < lines.length; i++) {
+                    const line = lines[i].trim();
                     if (!line) continue;
-                    var parts = line.split("\t");
+                    const parts = line.split("\t");
                     if (parts.length < 3) continue;
                     apps.push({
                         kind: "app",
@@ -295,19 +296,20 @@ PanelWindow {
                 currentIndex: paletteWindow.selectedIndex
 
                 delegate: Rectangle {
+                    id: resultRow
                     required property var modelData
                     required property int index
-                    readonly property bool isSelected: index === paletteWindow.selectedIndex
-                    readonly property bool isAction: modelData.kind === "action"
-                    readonly property string resolvedIcon: isAction ? "" : paletteWindow.resolveAppIcon(modelData.icon || "")
+                    readonly property bool isSelected: resultRow.index === paletteWindow.selectedIndex
+                    readonly property bool isAction: resultRow.modelData.kind === "action"
+                    readonly property string resolvedIcon: resultRow.isAction ? "" : paletteWindow.resolveAppIcon(resultRow.modelData.icon || "")
 
                     width: resultList.width
                     height: 46
                     radius: Colors.radiusMedium
-                    color: isSelected
+                    color: resultRow.isSelected
                         ? Colors.bgGlassActive
                         : (rowMouse.containsMouse ? Colors.bgGlassSubtle : "transparent")
-                    border.width: isSelected ? 1 : 0
+                    border.width: resultRow.isSelected ? 1 : 0
                     border.color: Colors.isDark ? Qt.rgba(1.0, 1.0, 1.0, 0.36) : Colors.borderGlassOuter
 
                     RowLayout {
@@ -321,11 +323,11 @@ PanelWindow {
                             width: 28
                             height: 28
                             radius: 7
-                            color: isAction
+                            color: resultRow.isAction
                                 ? Colors.alpha(Colors.accentActiveCircle, 0.22)
                                 : (Colors.isDark ? Qt.rgba(1.0, 1.0, 1.0, 0.10) : Qt.rgba(0.08, 0.09, 0.12, 0.06))
                             border.width: 1
-                            border.color: isAction
+                            border.color: resultRow.isAction
                                 ? Colors.alpha(Colors.accentActiveCircle, 0.42)
                                 : Colors.borderGlassOuter
                             Layout.alignment: Qt.AlignVCenter
@@ -336,18 +338,18 @@ PanelWindow {
                                 anchors.centerIn: parent
                                 width: 22
                                 height: 22
-                                source: (!isAction && resolvedIcon.length > 0) ? resolvedIcon : ""
+                                source: (!resultRow.isAction && resultRow.resolvedIcon.length > 0) ? resultRow.resolvedIcon : ""
                                 sourceSize: Qt.size(48, 48)
                                 fillMode: Image.PreserveAspectFit
                                 smooth: true
-                                visible: !isAction && resolvedIcon.length > 0 && status === Image.Ready
+                                visible: !resultRow.isAction && resultRow.resolvedIcon.length > 0 && status === Image.Ready
                             }
 
                             // Fallback GlassIcon for apps without a theme icon or failed load
                             GlassIcon {
                                 anchors.centerIn: parent
-                                visible: !isAction && (resolvedIcon.length === 0 || appImg.status !== Image.Ready)
-                                name: (modelData.label + " " + (modelData.subtitle || "")).toLowerCase().indexOf("terminal") !== -1
+                                visible: !resultRow.isAction && (resultRow.resolvedIcon.length === 0 || appImg.status !== Image.Ready)
+                                name: (resultRow.modelData.label + " " + (resultRow.modelData.subtitle || "")).toLowerCase().indexOf("terminal") !== -1
                                     ? "terminal"
                                     : "layout"
                                 size: 15
@@ -357,10 +359,10 @@ PanelWindow {
                             // Built-in action GlassIcon
                             GlassIcon {
                                 anchors.centerIn: parent
-                                visible: isAction
-                                name: modelData.iconName || "settings"
+                                visible: resultRow.isAction
+                                name: resultRow.modelData.iconName || "settings"
                                 size: 15
-                                color: isSelected ? "#FFFFFF" : Colors.textPrimary
+                                color: resultRow.isSelected ? "#FFFFFF" : Colors.textPrimary
                             }
                         }
 
@@ -369,17 +371,17 @@ PanelWindow {
                             spacing: 0
 
                             Text {
-                                text: modelData.label
+                                text: resultRow.modelData.label
                                 color: Colors.textPrimary
                                 font.family: Fonts.ui
                                 font.pixelSize: Fonts.sizeBody
-                                font.weight: isSelected ? Fonts.weightSemiBold : Fonts.weightMedium
+                                font.weight: resultRow.isSelected ? Fonts.weightSemiBold : Fonts.weightMedium
                                 elide: Text.ElideRight
                                 Layout.fillWidth: true
                             }
 
                             Text {
-                                text: modelData.subtitle || ""
+                                text: resultRow.modelData.subtitle || ""
                                 color: Colors.textMuted
                                 font.family: Fonts.ui
                                 font.pixelSize: Fonts.sizeMicro
@@ -389,8 +391,8 @@ PanelWindow {
                         }
 
                         Text {
-                            text: isAction ? "Action" : "App"
-                            color: isSelected ? Colors.textPrimary : Colors.textMuted
+                            text: resultRow.isAction ? "Action" : "App"
+                            color: resultRow.isSelected ? Colors.textPrimary : Colors.textMuted
                             font.family: Fonts.mono
                             font.pixelSize: Fonts.sizeMicro
                         }
@@ -401,8 +403,8 @@ PanelWindow {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onEntered: paletteWindow.selectedIndex = index
-                        onClicked: paletteWindow.executeItem(modelData)
+                        onEntered: paletteWindow.selectedIndex = resultRow.index
+                        onClicked: paletteWindow.executeItem(resultRow.modelData)
                     }
                 }
             }

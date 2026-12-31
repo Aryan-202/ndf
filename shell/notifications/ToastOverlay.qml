@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
@@ -60,23 +61,26 @@ PanelWindow {
         }
 
         delegate: NotificationCard {
+            id: toastCard
+            required property var model
+
             width: popupList.width
-            entryId: model.entryId
-            appName: model.appName
-            summary: model.summary
-            body: model.body
-            urgency: model.urgency
-            icon: model.icon
-            timeLabel: model.timeLabel
-            actionsJson: model.actionsJson
+            entryId: toastCard.model.entryId
+            appName: toastCard.model.appName
+            summary: toastCard.model.summary
+            body: toastCard.model.body
+            urgency: toastCard.model.urgency
+            icon: toastCard.model.icon
+            timeLabel: toastCard.model.timeLabel
+            actionsJson: toastCard.model.actionsJson
 
             onCloseRequested: function(id) { NotificationService.dismissPopup(id); }
             onActionTriggered: function(id, actionId) { NotificationService.invokeAction(id, actionId); }
             onHoverChanged: function(hovered) {
                 if (hovered)
-                    NotificationService.pausePopup(model.entryId);
+                    NotificationService.pausePopup(toastCard.model.entryId);
                 else
-                    NotificationService.resumePopup(model.entryId);
+                    NotificationService.resumePopup(toastCard.model.entryId);
             }
         }
     }

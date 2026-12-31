@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import "../../assets"
@@ -53,6 +54,9 @@ ColumnLayout {
         model: SystemStats.keybindsModel
 
         delegate: Item {
+            id: kbCell
+            required property string combo
+            required property string action
             width: GridView.view.cellWidth
             height: GridView.view.cellHeight
 
@@ -81,7 +85,7 @@ ColumnLayout {
                         Text {
                             id: comboText
                             anchors.centerIn: parent
-                            text: model.combo
+                            text: kbCell.combo
                             color: Colors.accentPrimary
                             font.family: Fonts.mono
                             font.pixelSize: Fonts.sizeMicro
@@ -90,7 +94,7 @@ ColumnLayout {
                     }
 
                     Text {
-                        text: model.action
+                        text: kbCell.action
                         color: Colors.textSecondary
                         font.family: Fonts.ui
                         font.pixelSize: Fonts.sizeSmall

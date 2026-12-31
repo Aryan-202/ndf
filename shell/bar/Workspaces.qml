@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Hyprland
@@ -25,9 +26,9 @@ GlassPanel {
     readonly property var workspaceList: {
         if (!hasHyprland)
             return [1, 2, 3, 4, 5];
-        var vals = Hyprland.workspaces.values;
-        var sorted = [];
-        for (var i = 0; i < vals.length; i++) {
+        const vals = Hyprland.workspaces.values;
+        const sorted = [];
+        for (let i = 0; i < vals.length; i++) {
             if (vals[i] && vals[i].id > 0)
                 sorted.push(vals[i]);
         }
@@ -52,24 +53,24 @@ GlassPanel {
     }
 
     function _cycle(delta) {
-        var list = workspaceList;
+        const list = workspaceList;
         if (!list || list.length === 0)
             return;
         if (!hasHyprland) {
-            var next = fallbackActiveId + delta;
+            let next = fallbackActiveId + delta;
             if (next < 1) next = 5;
             if (next > 5) next = 1;
             fallbackActiveId = next;
             return;
         }
-        var currentIdx = 0;
-        for (var i = 0; i < list.length; i++) {
+        let currentIdx = 0;
+        for (let i = 0; i < list.length; i++) {
             if (list[i].focused || list[i].active) {
                 currentIdx = i;
                 break;
             }
         }
-        var targetIdx = (currentIdx + delta + list.length) % list.length;
+        const targetIdx = (currentIdx + delta + list.length) % list.length;
         Hyprland.dispatch("workspace " + list[targetIdx].id);
     }
 

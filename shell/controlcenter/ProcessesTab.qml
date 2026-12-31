@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import "../../assets"
@@ -82,10 +83,16 @@ ColumnLayout {
         model: SystemStats.processesModel
 
         delegate: Rectangle {
+            id: procRow
+            required property int index
+            required property string pid
+            required property string name
+            required property string cpu
+            required property string mem
             width: ListView.view.width
             height: 34
             radius: Colors.radiusSmall
-            color: index % 2 === 0 ? Colors.bgGlassSubtle : "transparent"
+            color: procRow.index % 2 === 0 ? Colors.bgGlassSubtle : "transparent"
 
             RowLayout {
                 anchors.fill: parent
@@ -94,7 +101,7 @@ ColumnLayout {
                 spacing: 10
 
                 Text {
-                    text: model.pid
+                    text: procRow.pid
                     color: Colors.textMuted
                     font.family: Fonts.mono
                     font.pixelSize: Fonts.sizeSmall
@@ -103,7 +110,7 @@ ColumnLayout {
                 }
 
                 Text {
-                    text: model.name
+                    text: procRow.name
                     color: Colors.textPrimary
                     font.family: Fonts.ui
                     font.pixelSize: Fonts.sizeBody
@@ -112,8 +119,8 @@ ColumnLayout {
                 }
 
                 Text {
-                    text: "CPU " + model.cpu + "%"
-                    color: parseFloat(model.cpu) > 30 ? Colors.accentWarning : Colors.accentPrimary
+                    text: "CPU " + procRow.cpu + "%"
+                    color: parseFloat(procRow.cpu) > 30 ? Colors.accentWarning : Colors.accentPrimary
                     font.family: Fonts.mono
                     font.pixelSize: Fonts.sizeSmall
                     font.features: Fonts.tabularFeatures
@@ -122,7 +129,7 @@ ColumnLayout {
                 }
 
                 Text {
-                    text: "MEM " + model.mem + "%"
+                    text: "MEM " + procRow.mem + "%"
                     color: Colors.accentSuccess
                     font.family: Fonts.mono
                     font.pixelSize: Fonts.sizeSmall
@@ -145,6 +152,10 @@ ColumnLayout {
         model: SystemStats.servicesModel
 
         delegate: Rectangle {
+            id: svcRow
+            required property string unit
+            required property string activeState
+            required property string subState
             width: ListView.view.width
             height: 44
             radius: Colors.radiusSmall
@@ -162,9 +173,9 @@ ColumnLayout {
                     width: 8
                     height: 8
                     radius: 4
-                    color: model.activeState === "active"
+                    color: svcRow.activeState === "active"
                         ? Colors.accentSuccess
-                        : (model.activeState === "failed" ? Colors.accentDanger : Colors.textMuted)
+                        : (svcRow.activeState === "failed" ? Colors.accentDanger : Colors.textMuted)
                 }
 
                 ColumnLayout {
@@ -172,7 +183,7 @@ ColumnLayout {
                     spacing: 0
 
                     Text {
-                        text: model.unit
+                        text: svcRow.unit
                         color: Colors.textPrimary
                         font.family: Fonts.mono
                         font.pixelSize: Fonts.sizeSmall + 1
@@ -181,7 +192,7 @@ ColumnLayout {
                     }
 
                     Text {
-                        text: model.activeState + " (" + model.subState + ")"
+                        text: svcRow.activeState + " (" + svcRow.subState + ")"
                         color: Colors.textMuted
                         font.family: Fonts.ui
                         font.pixelSize: Fonts.sizeMicro
@@ -194,17 +205,17 @@ ColumnLayout {
                     verticalPadding: 4
                     implicitHeight: 26
                     radius: Colors.radiusSmall
-                    onClicked: SystemStats.controlUserService(model.unit, "restart")
+                    onClicked: SystemStats.controlUserService(svcRow.unit, "restart")
                 }
 
                 GlassButton {
-                    text: model.activeState === "active" ? "Stop" : "Start"
+                    text: svcRow.activeState === "active" ? "Stop" : "Start"
                     subtle: true
                     horizontalPadding: 9
                     verticalPadding: 4
                     implicitHeight: 26
                     radius: Colors.radiusSmall
-                    onClicked: SystemStats.controlUserService(model.unit, model.activeState === "active" ? "stop" : "start")
+                    onClicked: SystemStats.controlUserService(svcRow.unit, svcRow.activeState === "active" ? "stop" : "start")
                 }
             }
         }

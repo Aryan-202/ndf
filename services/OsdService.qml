@@ -85,11 +85,11 @@ QtObject {
     property Connections batteryConn: Connections {
         target: UPower.displayDevice
         function onPercentageChanged() {
-            var dev = UPower.displayDevice;
+            const dev = UPower.displayDevice;
             if (!dev || !dev.isPresent)
                 return;
-            var pct = Math.round(dev.percentage * 100);
-            var discharging = (dev.state === UPowerDeviceState.Discharging);
+            const pct = Math.round(dev.percentage * 100);
+            const discharging = (dev.state === UPowerDeviceState.Discharging);
             if (discharging && pct <= 15 && !root._lowBatteryNotified) {
                 root._lowBatteryNotified = true;
                 root.showToast("battery", "Battery Low", pct + "% remaining", false);

@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import "../../assets"
@@ -118,16 +119,19 @@ ColumnLayout {
         }
 
         delegate: NotificationCard {
+            id: histCard
+            required property var model
+
             width: historyList.width
             compact: true
-            entryId: model.entryId
-            appName: model.appName
-            summary: model.summary
-            body: model.body
-            urgency: model.urgency
-            icon: model.icon
-            timeLabel: model.timeLabel
-            actionsJson: model.actionsJson
+            entryId: histCard.model.entryId
+            appName: histCard.model.appName
+            summary: histCard.model.summary
+            body: histCard.model.body
+            urgency: histCard.model.urgency
+            icon: histCard.model.icon
+            timeLabel: histCard.model.timeLabel
+            actionsJson: histCard.model.actionsJson
 
             onCloseRequested: function(id) { NotificationService.removeHistoryItem(id); }
             onActionTriggered: function(id, actionId) { NotificationService.invokeAction(id, actionId); }

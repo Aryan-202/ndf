@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
-import "../../assets"
 
 // Floating Neon Glass top bar instantiated once per connected monitor.
 // Uses a generous transparent window height + Region click-through mask so the

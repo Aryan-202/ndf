@@ -18,8 +18,8 @@ QtObject {
     signal osdChanged(real volume, bool muted)
 
     function _applyState(nextVol, nextMuted) {
-        var clamped = Math.max(0.0, Math.min(1.5, nextVol));
-        var changed = Math.abs(clamped - volume) >= 0.005 || nextMuted !== muted;
+        const clamped = Math.max(0.0, Math.min(1.5, nextVol));
+        const changed = Math.abs(clamped - volume) >= 0.005 || nextMuted !== muted;
         available = true;
         volume = clamped;
         muted = nextMuted;
@@ -40,8 +40,8 @@ QtObject {
     }
 
     function setVolume(nextVol) {
-        var clamped = Math.max(0.0, Math.min(1.0, nextVol));
-        var pct = Math.round(clamped * 100);
+        const clamped = Math.max(0.0, Math.min(1.0, nextVol));
+        const pct = Math.round(clamped * 100);
         if (_backend === "wpctl")
             Quickshell.execDetached(["wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", pct + "%"]);
         else if (_backend === "pactl")
@@ -71,7 +71,7 @@ QtObject {
         command: ["sh", "-c", "command -v wpctl >/dev/null 2>&1 && echo wpctl || (command -v pactl >/dev/null 2>&1 && echo pactl || echo none)"]
         stdout: StdioCollector {
             onStreamFinished: {
-                var detected = text.trim();
+                const detected = text.trim();
                 root._probeDone = true;
                 if (detected === "wpctl" || detected === "pactl") {
                     root._backend = detected;
@@ -89,12 +89,12 @@ QtObject {
         stdout: StdioCollector {
             onStreamFinished: {
                 // Format: "Volume: 0.45" or "Volume: 0.45 [MUTED]"
-                var line = text.trim();
-                var match = line.match(/Volume:\s*([0-9.]+)/);
+                const line = text.trim();
+                const match = line.match(/Volume:\s*([0-9.]+)/);
                 if (!match)
                     return;
-                var val = parseFloat(match[1]);
-                var isMuted = line.indexOf("MUTED") !== -1;
+                const val = parseFloat(match[1]);
+                const isMuted = line.indexOf("MUTED") !== -1;
                 root._applyState(isNaN(val) ? 0.0 : val, isMuted);
             }
         }
@@ -104,12 +104,12 @@ QtObject {
         command: ["sh", "-c", "pactl get-sink-volume @DEFAULT_SINK@ 2>/dev/null; pactl get-sink-mute @DEFAULT_SINK@ 2>/dev/null"]
         stdout: StdioCollector {
             onStreamFinished: {
-                var out = text;
-                var volMatch = out.match(/(\d+)%/);
+                const out = text;
+                const volMatch = out.match(/(\d+)%/);
                 if (!volMatch)
                     return;
-                var val = parseInt(volMatch[1], 10) / 100.0;
-                var isMuted = /Mute:\s*yes/i.test(out);
+                const val = parseInt(volMatch[1], 10) / 100.0;
+                const isMuted = /Mute:\s*yes/i.test(out);
                 root._applyState(val, isMuted);
             }
         }
