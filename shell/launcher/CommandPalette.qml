@@ -35,21 +35,32 @@ PanelWindow {
     property bool _appsLoaded: false
 
     readonly property var builtInItems: [
-        { kind: "action", label: "Dashboard: Overview", subtitle: "Open system bento overview", key: "dash:0" },
-        { kind: "action", label: "Dashboard: Processes & Services", subtitle: "Inspect CPU/RAM & systemd user units", key: "dash:1" },
-        { kind: "action", label: "Dashboard: Storage & Disks", subtitle: "Mount points & cache cleanup", key: "dash:2" },
-        { kind: "action", label: "Dashboard: Display & Color", subtitle: "Brightness, night light & theme", key: "dash:3" },
-        { kind: "action", label: "Dashboard: Keybinds Cheatsheet", subtitle: "View Hyprland shortcuts", key: "dash:4" },
-        { kind: "action", label: "Dashboard: Appearance", subtitle: "Glass opacity, radius & Nix snippet", key: "dash:5" },
-        { kind: "action", label: "Control Center: Notifications", subtitle: "Open notification history & DND", key: "cc:1" },
-        { kind: "action", label: "Theme: Toggle Dark / Light", subtitle: "Switch active Neon Glass palette", key: "theme:toggle" },
-        { kind: "action", label: "Theme: Auto (Time-Based)", subtitle: "Sync with themes/auto.nix schedule", key: "theme:auto" },
-        { kind: "action", label: "Toggle Desktop Widgets", subtitle: "Show/hide pinned glass cards", key: "widgets:toggle" },
-        { kind: "action", label: "Reload Quickshell", subtitle: "Restart ndf shell cleanly", key: "sys:reload" },
-        { kind: "action", label: "Lock Screen", subtitle: "hyprlock / swaylock", key: "sys:lock" },
-        { kind: "action", label: "Reboot System", subtitle: "systemctl reboot", key: "sys:reboot" },
-        { kind: "action", label: "Power Off", subtitle: "systemctl poweroff", key: "sys:poweroff" }
+        { kind: "action", iconName: "layout",   label: "Dashboard: Overview", subtitle: "Open system bento overview", key: "dash:0" },
+        { kind: "action", iconName: "cpu",      label: "Dashboard: Processes & Services", subtitle: "Inspect CPU/RAM & systemd user units", key: "dash:1" },
+        { kind: "action", iconName: "disk",     label: "Dashboard: Storage & Disks", subtitle: "Mount points & cache cleanup", key: "dash:2" },
+        { kind: "action", iconName: "monitor",  label: "Dashboard: Display & Color", subtitle: "Brightness, night light & theme", key: "dash:3" },
+        { kind: "action", iconName: "keyboard", label: "Dashboard: Keybinds Cheatsheet", subtitle: "View Hyprland shortcuts", key: "dash:4" },
+        { kind: "action", iconName: "sliders",  label: "Dashboard: Appearance", subtitle: "Glass opacity, radius & Nix snippet", key: "dash:5" },
+        { kind: "action", iconName: "bell",     label: "Control Center: Notifications", subtitle: "Open notification history & DND", key: "cc:1" },
+        { kind: "action", iconName: Colors.isDark ? "sun" : "moon", label: "Theme: Toggle Dark / Light", subtitle: "Switch active Liquid Glass palette", key: "theme:toggle" },
+        { kind: "action", iconName: "sun",      label: "Theme: Auto (Time-Based)", subtitle: "Sync with themes/auto.nix schedule", key: "theme:auto" },
+        { kind: "action", iconName: "layout",   label: "Toggle Desktop Widgets", subtitle: "Show/hide pinned glass cards", key: "widgets:toggle" },
+        { kind: "action", iconName: "refresh",  label: "Reload Quickshell", subtitle: "Restart ndf shell cleanly", key: "sys:reload" },
+        { kind: "action", iconName: "lock",     label: "Lock Screen", subtitle: "hyprlock / swaylock", key: "sys:lock" },
+        { kind: "action", iconName: "refresh",  label: "Reboot System", subtitle: "systemctl reboot", key: "sys:reboot" },
+        { kind: "action", iconName: "power",    label: "Power Off", subtitle: "systemctl poweroff", key: "sys:poweroff" }
     ]
+
+    function resolveAppIcon(iconName) {
+        if (!iconName || iconName.length === 0)
+            return "";
+        if (iconName.indexOf("file://") === 0)
+            return iconName;
+        if (iconName.indexOf("/") === 0)
+            return "file://" + iconName;
+        var resolved = Quickshell.iconPath(iconName, true);
+        return resolved ? resolved : "";
+    }
 
     readonly property var filteredItems: {
         var q = query.trim().toLowerCase();
@@ -144,9 +155,10 @@ PanelWindow {
             "    name=$(grep -m1 '^Name=' \"$f\" | cut -d= -f2-); " +
             "    exec_cmd=$(grep -m1 '^Exec=' \"$f\" | cut -d= -f2- | sed -E 's/ %[a-zA-Z]//g'); " +
             "    comment=$(grep -m1 '^Comment=' \"$f\" | cut -d= -f2-); " +
-            "    [ -n \"$name\" ] && [ -n \"$exec_cmd\" ] && printf '%s\\t%s\\t%s\\n' \"$name\" \"$comment\" \"$exec_cmd\"; " +
+            "    icon=$(grep -m1 '^Icon=' \"$f\" | cut -d= -f2-); " +
+            "    [ -n \"$name\" ] && [ -n \"$exec_cmd\" ] && printf '%s\\t%s\\t%s\\t%s\\n' \"$name\" \"$comment\" \"$exec_cmd\" \"$icon\"; " +
             "  done; " +
-            "done | awk -F'\\t' '!seen[$1]++' | head -n 150"
+            "done | awk -F'\\t' '!seen[$1]++' | head -n 200"
         ]
         stdout: StdioCollector {
             onStreamFinished: {
@@ -161,7 +173,8 @@ PanelWindow {
                         kind: "app",
                         label: parts[0],
                         subtitle: parts[1] || "Application",
-                        exec: parts[2]
+                        exec: parts[2],
+                        icon: parts.length >= 4 ? parts[3].trim() : ""
                     });
                 }
                 paletteWindow.allItems = apps;
@@ -275,7 +288,7 @@ PanelWindow {
             ListView {
                 id: resultList
                 Layout.fillWidth: true
-                Layout.preferredHeight: Math.min(360, paletteWindow.filteredItems.length * 46)
+                Layout.preferredHeight: Math.min(392, paletteWindow.filteredItems.length * 50)
                 clip: true
                 spacing: 4
                 model: paletteWindow.filteredItems
@@ -285,27 +298,70 @@ PanelWindow {
                     required property var modelData
                     required property int index
                     readonly property bool isSelected: index === paletteWindow.selectedIndex
+                    readonly property bool isAction: modelData.kind === "action"
+                    readonly property string resolvedIcon: isAction ? "" : paletteWindow.resolveAppIcon(modelData.icon || "")
 
                     width: resultList.width
-                    height: 42
+                    height: 46
                     radius: Colors.radiusMedium
                     color: isSelected
                         ? Colors.bgGlassActive
                         : (rowMouse.containsMouse ? Colors.bgGlassSubtle : "transparent")
                     border.width: isSelected ? 1 : 0
-                    border.color: Colors.borderAccent
+                    border.color: Colors.isDark ? Qt.rgba(1.0, 1.0, 1.0, 0.36) : Colors.borderGlassOuter
 
                     RowLayout {
                         anchors.fill: parent
-                        anchors.leftMargin: 12
+                        anchors.leftMargin: 10
                         anchors.rightMargin: 12
-                        spacing: 10
+                        spacing: 12
 
+                        // 28x28 frosted icon slot (real app icon or GlassIcon for actions/fallback)
                         Rectangle {
-                            width: 8
-                            height: 8
-                            radius: 4
-                            color: modelData.kind === "action" ? Colors.accentPrimary : Colors.accentSuccess
+                            width: 28
+                            height: 28
+                            radius: 7
+                            color: isAction
+                                ? Colors.alpha(Colors.accentActiveCircle, 0.22)
+                                : (Colors.isDark ? Qt.rgba(1.0, 1.0, 1.0, 0.10) : Qt.rgba(0.08, 0.09, 0.12, 0.06))
+                            border.width: 1
+                            border.color: isAction
+                                ? Colors.alpha(Colors.accentActiveCircle, 0.42)
+                                : Colors.borderGlassOuter
+                            Layout.alignment: Qt.AlignVCenter
+
+                            // Real desktop app icon (checked via Quickshell.iconPath(..., true))
+                            Image {
+                                id: appImg
+                                anchors.centerIn: parent
+                                width: 22
+                                height: 22
+                                source: (!isAction && resolvedIcon.length > 0) ? resolvedIcon : ""
+                                sourceSize: Qt.size(48, 48)
+                                fillMode: Image.PreserveAspectFit
+                                smooth: true
+                                visible: !isAction && resolvedIcon.length > 0 && status === Image.Ready
+                            }
+
+                            // Fallback GlassIcon for apps without a theme icon or failed load
+                            GlassIcon {
+                                anchors.centerIn: parent
+                                visible: !isAction && (resolvedIcon.length === 0 || appImg.status !== Image.Ready)
+                                name: (modelData.label + " " + (modelData.subtitle || "")).toLowerCase().indexOf("terminal") !== -1
+                                    ? "terminal"
+                                    : "layout"
+                                size: 15
+                                color: Colors.textSecondary
+                            }
+
+                            // Built-in action GlassIcon
+                            GlassIcon {
+                                anchors.centerIn: parent
+                                visible: isAction
+                                name: modelData.iconName || "settings"
+                                size: 15
+                                color: isSelected ? "#FFFFFF" : Colors.textPrimary
+                            }
                         }
 
                         ColumnLayout {
@@ -333,8 +389,8 @@ PanelWindow {
                         }
 
                         Text {
-                            text: modelData.kind === "action" ? "Action" : "App"
-                            color: isSelected ? Colors.accentPrimary : Colors.textMuted
+                            text: isAction ? "Action" : "App"
+                            color: isSelected ? Colors.textPrimary : Colors.textMuted
                             font.family: Fonts.mono
                             font.pixelSize: Fonts.sizeMicro
                         }
