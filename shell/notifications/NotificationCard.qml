@@ -136,12 +136,11 @@ GlassPanel {
                     NumberAnimation { duration: Colors.animFast; easing.type: Colors.animEasing }
                 }
 
-                Text {
+                GlassIcon {
                     anchors.centerIn: parent
-                    text: "×"
+                    name: "close"
+                    size: 12
                     color: Colors.textSecondary
-                    font.pixelSize: 13
-                    font.weight: Fonts.weightBold
                 }
 
                 MouseArea {

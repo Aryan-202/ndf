@@ -2,12 +2,12 @@ import QtQuick
 import QtQuick.Layouts
 import "../assets"
 
-// Interactive glass button / pill with spring-like press feedback, optional SVG icon, and toggle state.
+// Interactive glass button / pill with spring-like press feedback, optional GlassIcon, and toggle state.
 Item {
     id: root
 
     property string text: ""
-    property url iconSource: ""
+    property string iconName: ""
     property int iconSize: 16
     property color iconColor: active ? Colors.textOnAccent : Colors.textPrimary
     property color textColor: active ? Colors.textOnAccent : Colors.textPrimary
@@ -83,8 +83,8 @@ Item {
             spacing: root.spacing
 
             GlassIcon {
-                visible: root.iconSource.toString().length > 0
-                source: root.iconSource
+                visible: root.iconName.length > 0
+                name: root.iconName
                 size: root.iconSize
                 color: root.iconColor
                 Layout.alignment: Qt.AlignVCenter

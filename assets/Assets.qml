@@ -1,59 +1,55 @@
 pragma Singleton
 import QtQuick
 
+// Maps live system state to self-contained icon keys rendered by components/GlassIcon.qml.
+// Contains zero external file paths.
 QtObject {
-    // Existing SVG icon sets under assets/icons/
-    component WifiIcons: QtObject {
-        readonly property url full: Qt.resolvedUrl("icons/wifi_icons/wifi.svg")
-        readonly property url medium: Qt.resolvedUrl("icons/wifi_icons/wifi-medium.svg")
-        readonly property url low: Qt.resolvedUrl("icons/wifi_icons/wifi-low.svg")
-        readonly property url off: Qt.resolvedUrl("icons/wifi_icons/wifi-off.svg")
-    }
-
-    component BtIcons: QtObject {
-        // Matches existing directory name: assets/icons/blt_icons/
-        readonly property url normal: Qt.resolvedUrl("icons/blt_icons/bluetooth.svg")
-        readonly property url connected: Qt.resolvedUrl("icons/blt_icons/bluetooth-connected.svg")
-        readonly property url off: Qt.resolvedUrl("icons/blt_icons/bluetooth-off.svg")
-    }
-
-    component SoundIcons: QtObject {
-        readonly property url low: Qt.resolvedUrl("icons/sound_icons/volume-1.svg")
-        readonly property url high: Qt.resolvedUrl("icons/sound_icons/volume-2.svg")
-        readonly property url mute: Qt.resolvedUrl("icons/sound_icons/volume-off.svg")
-        readonly property url off: Qt.resolvedUrl("icons/sound_icons/volume-x.svg")
-    }
-
-    readonly property WifiIcons wifi: WifiIcons {}
-    readonly property BtIcons bt: BtIcons {}
-    readonly property SoundIcons sound: SoundIcons {}
-
-    // Dynamic icon resolvers backed by live system state
-    function wifiIcon(strength, enabled) {
+    function wifiIconForStrength(strength, enabled) {
         if (!enabled)
-            return wifi.off;
+            return "wifi-off";
         if (strength >= 66)
-            return wifi.full;
+            return "wifi";
         if (strength >= 33)
-            return wifi.medium;
-        return wifi.low;
+            return "wifi-medium";
+        return "wifi-low";
+    }
+
+    function bluetoothIcon(enabled, connected) {
+        if (!enabled)
+            return "bluetooth-off";
+        if (connected)
+            return "bluetooth-connected";
+        return "bluetooth";
+    }
+
+    function volumeIcon(level, muted) {
+        if (muted)
+            return "volume-off";
+        if (level <= 0)
+            return "volume-mute";
+        if (level < 50)
+            return "volume-low";
+        return "volume-high";
+    }
+
+    function batteryIcon(charging) {
+        return charging ? "battery-charging" : "battery";
+    }
+
+    function themeIcon(isDark) {
+        return isDark ? "moon" : "sun";
+    }
+
+    // Convenience aliases matching earlier call-site naming
+    function wifiIcon(strength, enabled) {
+        return wifiIconForStrength(strength, enabled);
     }
 
     function btIcon(enabled, connected) {
-        if (!enabled)
-            return bt.off;
-        if (connected)
-            return bt.connected;
-        return bt.normal;
+        return bluetoothIcon(enabled, connected);
     }
 
-    function soundIcon(volume, muted) {
-        if (muted)
-            return sound.off;
-        if (volume <= 0)
-            return sound.mute;
-        if (volume < 50)
-            return sound.low;
-        return sound.high;
+    function soundIcon(level, muted) {
+        return volumeIcon(level, muted);
     }
 }

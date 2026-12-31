@@ -112,7 +112,8 @@ PanelWindow {
                 }
 
                 GlassButton {
-                    text: "×"
+                    iconName: "close"
+                    iconSize: 15
                     subtle: true
                     pill: true
                     implicitWidth: 32

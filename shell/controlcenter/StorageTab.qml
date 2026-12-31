@@ -123,6 +123,8 @@ ColumnLayout {
 
             GlassButton {
                 text: "Rescan"
+                iconName: "refresh"
+                iconSize: 13
                 subtle: true
                 pill: true
                 horizontalPadding: 12
@@ -136,6 +138,8 @@ ColumnLayout {
 
             GlassButton {
                 text: SystemStats.hasNix ? "Nix GC (-d)" : "Nix N/A"
+                iconName: "trash"
+                iconSize: 13
                 active: SystemStats.hasNix
                 enabled: SystemStats.hasNix
                 pill: true

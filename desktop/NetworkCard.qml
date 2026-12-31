@@ -25,7 +25,7 @@ GlassPanel {
             spacing: 8
 
             GlassIcon {
-                source: Assets.wifiIcon(NetworkService.strength, NetworkService.wifiEnabled || NetworkService.isEthernet)
+                name: Assets.wifiIconForStrength(NetworkService.strength, NetworkService.wifiEnabled || NetworkService.isEthernet)
                 size: 16
                 color: NetworkService.connected ? Colors.accentSuccess : Colors.textMuted
             }

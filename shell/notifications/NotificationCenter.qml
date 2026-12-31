@@ -71,13 +71,11 @@ ColumnLayout {
                 border.width: 1
                 border.color: Colors.alpha(Colors.accentPrimary, 0.30)
 
-                Rectangle {
+                GlassIcon {
                     anchors.centerIn: parent
-                    width: 10
-                    height: 10
-                    radius: 5
-                    color: Colors.accentPrimary
-                    opacity: 0.75
+                    name: NotificationService.dnd ? "bell-off" : "bell"
+                    size: 16
+                    color: NotificationService.dnd ? Colors.accentWarning : Colors.accentPrimary
                 }
             }
 

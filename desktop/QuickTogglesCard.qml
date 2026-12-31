@@ -35,7 +35,7 @@ GlassPanel {
             GlassButton {
                 Layout.fillWidth: true
                 pill: true
-                iconSource: Assets.wifiIcon(NetworkService.strength, NetworkService.wifiEnabled || NetworkService.isEthernet)
+                iconName: Assets.wifiIconForStrength(NetworkService.strength, NetworkService.wifiEnabled || NetworkService.isEthernet)
                 active: NetworkService.wifiEnabled || NetworkService.connected
                 iconSize: 15
                 onClicked: NetworkService.toggleWifi()
@@ -44,7 +44,7 @@ GlassPanel {
             GlassButton {
                 Layout.fillWidth: true
                 pill: true
-                iconSource: Assets.btIcon(BluetoothService.enabled, BluetoothService.connected)
+                iconName: Assets.bluetoothIcon(BluetoothService.enabled, BluetoothService.connected)
                 active: BluetoothService.enabled
                 iconSize: 15
                 onClicked: BluetoothService.toggle()
@@ -53,18 +53,18 @@ GlassPanel {
             GlassButton {
                 Layout.fillWidth: true
                 pill: true
-                text: "NL"
+                iconName: ShellState.nightLightEnabled ? "moon" : "sun"
                 active: ShellState.nightLightEnabled
-                horizontalPadding: 6
+                iconSize: 15
                 onClicked: SystemStats.setNightLight(ShellState.nightLightEnabled ? 0 : 4000)
             }
 
             GlassButton {
                 Layout.fillWidth: true
                 pill: true
-                text: "DND"
+                iconName: NotificationService.dnd ? "bell-off" : "bell"
                 active: NotificationService.dnd
-                horizontalPadding: 6
+                iconSize: 15
                 onClicked: NotificationService.toggleDnd()
             }
         }

@@ -5,7 +5,7 @@
 ## Features
 
 - **Neon Glass Design System:** Translucent tinted surfaces, `1px` specular rims, vertical sheen, masked soft drop shadows, tabular numerals (`Inter` + `JetBrainsMono Nerd Font`), and live **Dark / Light / Auto** theming synced with `themes/*.nix`.
-- **Floating Top Bar & Motion Island:** Per-monitor frosted top bar with dynamic Hyprland workspace pills, external `StatusNotifier` system tray, live `wifi_icons`/`blt_icons`/`sound_icons` status buttons, and a morphing center Motion Island (clock/date, MPRIS mini-player, volume/brightness OSD, Wi-Fi/BT/battery toasts).
+- **Floating Top Bar & Motion Island:** Per-monitor frosted top bar with dynamic Hyprland workspace pills, external `StatusNotifier` system tray, self-contained inline vector status icons (Wi-Fi, Bluetooth, Volume, Battery, Theme), and a morphing center Motion Island (clock/date, MPRIS mini-player, volume/brightness OSD, Wi-Fi/BT/battery toasts).
 - **Notification Toaster & Center:** Native `org.freedesktop.Notifications` daemon with animated floating popups, hover-to-pause timers, in-session history, unread badge, action buttons, and Do Not Disturb mode.
 - **Control Center & 6-Tab System Dashboard:**
   - **Quick Controls:** Wi-Fi, Bluetooth, DND, Theme toggle, Volume/Brightness sliders, compact media card, and live opacity/radius tuning.
@@ -25,7 +25,7 @@ ndf/
 ├── shell.qml              # Quickshell entry point, IPC handler & state loader
 ├── flake.nix              # Flake exporting Home Manager & NixOS font modules
 ├── install.sh             # Cross-distro installer (NixOS & Arch)
-├── assets/                # Colors, Fonts, Assets singletons + SVG icon sets
+├── assets/                # Colors, Fonts, Assets icon-key mapper singletons
 ├── components/            # GlassPanel, GlassButton, GlassSlider, GlassIcon, Sparkline, DonutGauge
 ├── services/              # Audio, Network, Bluetooth, Brightness, Media, Notifications, SystemStats, ShellState
 ├── shell/

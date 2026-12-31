@@ -58,6 +58,8 @@ ColumnLayout {
 
         GlassButton {
             text: "Refresh"
+            iconName: "refresh"
+            iconSize: 13
             subtle: true
             pill: true
             horizontalPadding: 10

@@ -7,7 +7,7 @@ import "../../components"
 import "../../services"
 
 // Right floating glass pill housing StatusNotifier tray icons,
-// existing SVG status icons (wifi_icons, blt_icons, sound_icons), battery, and theme toggle.
+// self-contained GlassIcon status indicators, battery, and theme toggle.
 GlassPanel {
     id: root
 
@@ -83,7 +83,7 @@ GlassPanel {
             Layout.alignment: Qt.AlignVCenter
         }
 
-        // Wi-Fi quick icon (uses assets/icons/wifi_icons/)
+        // Wi-Fi quick icon
         GlassButton {
             subtle: true
             pill: true
@@ -91,7 +91,7 @@ GlassPanel {
             verticalPadding: 5
             implicitHeight: 28
             iconSize: 15
-            iconSource: Assets.wifiIcon(NetworkService.strength, NetworkService.wifiEnabled || NetworkService.isEthernet)
+            iconName: Assets.wifiIconForStrength(NetworkService.strength, NetworkService.wifiEnabled || NetworkService.isEthernet)
             iconColor: {
                 if (NetworkService.connected)
                     return Colors.textPrimary;
@@ -102,7 +102,7 @@ GlassPanel {
             onClicked: NetworkService.toggleWifi()
         }
 
-        // Bluetooth quick icon (uses assets/icons/blt_icons/)
+        // Bluetooth quick icon
         GlassButton {
             subtle: true
             pill: true
@@ -110,7 +110,7 @@ GlassPanel {
             verticalPadding: 5
             implicitHeight: 28
             iconSize: 15
-            iconSource: Assets.btIcon(BluetoothService.enabled, BluetoothService.connected)
+            iconName: Assets.bluetoothIcon(BluetoothService.enabled, BluetoothService.connected)
             iconColor: {
                 if (BluetoothService.connected)
                     return Colors.accentPrimary;
@@ -121,7 +121,7 @@ GlassPanel {
             onClicked: BluetoothService.toggle()
         }
 
-        // Sound quick icon (uses assets/icons/sound_icons/) + wheel volume control
+        // Sound quick icon + wheel volume control
         Item {
             implicitWidth: soundBtn.implicitWidth
             implicitHeight: 28
@@ -135,7 +135,7 @@ GlassPanel {
                 horizontalPadding: 7
                 verticalPadding: 5
                 iconSize: 15
-                iconSource: Assets.soundIcon(AudioService.volumePercent, AudioService.muted)
+                iconName: Assets.volumeIcon(AudioService.volumePercent, AudioService.muted)
                 iconColor: AudioService.muted ? Colors.accentDanger : Colors.textPrimary
                 onClicked: AudioService.toggleMute()
             }
@@ -150,53 +150,21 @@ GlassPanel {
         // Battery indicator (auto-shown on laptops via UPower)
         RowLayout {
             visible: root.hasBattery
-            spacing: 5
+            spacing: 4
             Layout.leftMargin: 4
             Layout.rightMargin: 2
             Layout.alignment: Qt.AlignVCenter
 
-            // Minimal vector battery shell
-            Item {
-                width: 22
-                height: 11
+            GlassIcon {
+                name: Assets.batteryIcon(root.isCharging)
+                size: 16
+                color: {
+                    if (root.isCharging) return Colors.accentSuccess;
+                    if (root.batteryPercent <= 15) return Colors.accentDanger;
+                    if (root.batteryPercent <= 30) return Colors.accentWarning;
+                    return Colors.textPrimary;
+                }
                 Layout.alignment: Qt.AlignVCenter
-
-                Rectangle {
-                    anchors.left: parent.left
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 19
-                    height: 11
-                    radius: 3
-                    color: "transparent"
-                    border.width: 1
-                    border.color: root.batteryPercent <= 15 && !root.isCharging
-                        ? Colors.accentDanger
-                        : Colors.textSecondary
-
-                    Rectangle {
-                        anchors.left: parent.left
-                        anchors.top: parent.top
-                        anchors.bottom: parent.bottom
-                        anchors.margins: 2
-                        radius: 1.5
-                        width: Math.max(2, (parent.width - 4) * Math.max(0.0, Math.min(1.0, root.batteryPercent / 100.0)))
-                        color: {
-                            if (root.isCharging) return Colors.accentSuccess;
-                            if (root.batteryPercent <= 15) return Colors.accentDanger;
-                            if (root.batteryPercent <= 30) return Colors.accentWarning;
-                            return Colors.textPrimary;
-                        }
-                    }
-                }
-
-                Rectangle {
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 2
-                    height: 5
-                    radius: 1
-                    color: Colors.textSecondary
-                }
             }
 
             Text {
@@ -231,23 +199,11 @@ GlassPanel {
                 ColorAnimation { duration: Colors.animFast; easing.type: Colors.animEasing }
             }
 
-            // Crisp sun/moon geometric badge
-            Rectangle {
+            GlassIcon {
                 anchors.centerIn: parent
-                width: 12
-                height: 12
-                radius: 6
+                name: Assets.themeIcon(Colors.isDark)
+                size: 15
                 color: Colors.isDark ? Colors.accentWarning : Colors.accentPrimary
-
-                Rectangle {
-                    visible: Colors.isDark
-                    width: 10
-                    height: 10
-                    radius: 5
-                    x: 4
-                    y: -2
-                    color: Colors.isDark ? "#202236" : "transparent"
-                }
             }
 
             MouseArea {
@@ -282,46 +238,11 @@ GlassPanel {
                     ColorAnimation { duration: Colors.animFast; easing.type: Colors.animEasing }
                 }
 
-                // Minimal 2-slider control glyph (vector, no font-glyph dependency)
-                Column {
+                GlassIcon {
                     anchors.centerIn: parent
-                    spacing: 4
-
-                    Item {
-                        width: 13
-                        height: 2
-                        Rectangle {
-                            anchors.fill: parent
-                            radius: 1
-                            color: ShellState.controlCenterOpen ? Colors.textOnAccent : Colors.textPrimary
-                        }
-                        Rectangle {
-                            x: 2
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: 4
-                            height: 4
-                            radius: 2
-                            color: ShellState.controlCenterOpen ? Colors.textOnAccent : Colors.accentPrimary
-                        }
-                    }
-
-                    Item {
-                        width: 13
-                        height: 2
-                        Rectangle {
-                            anchors.fill: parent
-                            radius: 1
-                            color: ShellState.controlCenterOpen ? Colors.textOnAccent : Colors.textPrimary
-                        }
-                        Rectangle {
-                            x: 7
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: 4
-                            height: 4
-                            radius: 2
-                            color: ShellState.controlCenterOpen ? Colors.textOnAccent : Colors.accentPrimary
-                        }
-                    }
+                    name: "sliders"
+                    size: 14
+                    color: ShellState.controlCenterOpen ? Colors.textOnAccent : Colors.textPrimary
                 }
             }
 

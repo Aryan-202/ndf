@@ -9,11 +9,9 @@ Item {
 
     property string title: ""
     property string subtitle: ""
-    property url iconSource: ""
+    property string iconName: ""
     property bool active: false
     property color badgeColor: Colors.accentPrimary
-    property bool customGlyph: false
-    property string glyphType: ""      // "dnd" | "theme"
 
     signal clicked()
     signal rightClicked()
@@ -74,48 +72,10 @@ Item {
 
                 GlassIcon {
                     anchors.centerIn: parent
-                    visible: !root.customGlyph && root.iconSource.toString().length > 0
-                    source: root.iconSource
+                    visible: root.iconName.length > 0
+                    name: root.iconName
                     size: 16
                     color: root.active ? Colors.textOnAccent : Colors.textPrimary
-                }
-
-                // Vector DND badge (no font-glyph dependency)
-                Rectangle {
-                    anchors.centerIn: parent
-                    visible: root.customGlyph && root.glyphType === "dnd"
-                    width: 14
-                    height: 14
-                    radius: 7
-                    color: root.active ? Colors.textOnAccent : Colors.textPrimary
-
-                    Rectangle {
-                        anchors.centerIn: parent
-                        width: 8
-                        height: 2
-                        radius: 1
-                        color: root.active ? root.badgeColor : (Colors.isDark ? "#202236" : "#e6e9ef")
-                    }
-                }
-
-                // Vector theme badge
-                Rectangle {
-                    anchors.centerIn: parent
-                    visible: root.customGlyph && root.glyphType === "theme"
-                    width: 13
-                    height: 13
-                    radius: 6.5
-                    color: root.active ? Colors.textOnAccent : Colors.accentWarning
-
-                    Rectangle {
-                        visible: Colors.isDark
-                        width: 10
-                        height: 10
-                        radius: 5
-                        x: 4
-                        y: -2
-                        color: root.active ? root.badgeColor : (Colors.isDark ? "#202236" : "#e6e9ef")
-                    }
                 }
             }
 

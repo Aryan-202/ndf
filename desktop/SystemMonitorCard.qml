@@ -22,6 +22,12 @@ GlassPanel {
 
         RowLayout {
             Layout.fillWidth: true
+            spacing: 6
+            GlassIcon {
+                name: "cpu"
+                size: 14
+                color: Colors.accentPrimary
+            }
             Text {
                 text: "SYSTEM MONITOR"
                 color: Colors.textMuted

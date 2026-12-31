@@ -172,7 +172,7 @@ PanelWindow {
                         subtitle: NetworkService.connected
                             ? (NetworkService.ssid || (NetworkService.isEthernet ? "Ethernet" : "Connected"))
                             : (NetworkService.wifiEnabled ? "Disconnected" : "Off")
-                        iconSource: Assets.wifiIcon(NetworkService.strength, NetworkService.wifiEnabled || NetworkService.isEthernet)
+                        iconName: Assets.wifiIconForStrength(NetworkService.strength, NetworkService.wifiEnabled || NetworkService.isEthernet)
                         active: NetworkService.wifiEnabled || NetworkService.connected
                         badgeColor: Colors.accentPrimary
                         onClicked: NetworkService.toggleWifi()
@@ -184,7 +184,7 @@ PanelWindow {
                         subtitle: BluetoothService.connected
                             ? (BluetoothService.connectedName || (BluetoothService.connectedCount + " connected"))
                             : (BluetoothService.enabled ? "On" : "Off")
-                        iconSource: Assets.btIcon(BluetoothService.enabled, BluetoothService.connected)
+                        iconName: Assets.bluetoothIcon(BluetoothService.enabled, BluetoothService.connected)
                         active: BluetoothService.enabled
                         badgeColor: Colors.accentPrimary
                         onClicked: BluetoothService.toggle()
@@ -194,8 +194,7 @@ PanelWindow {
                         Layout.fillWidth: true
                         title: "Do Not Disturb"
                         subtitle: NotificationService.dnd ? "Silenced" : "Alerts active"
-                        customGlyph: true
-                        glyphType: "dnd"
+                        iconName: NotificationService.dnd ? "bell-off" : "bell"
                         active: NotificationService.dnd
                         badgeColor: Colors.accentWarning
                         onClicked: NotificationService.toggleDnd()
@@ -207,8 +206,7 @@ PanelWindow {
                         subtitle: Colors.mode === "auto"
                             ? ("Auto (" + (Colors.isDark ? "Dark" : "Light") + ")")
                             : (Colors.isDark ? "Dark" : "Light")
-                        customGlyph: true
-                        glyphType: "theme"
+                        iconName: Assets.themeIcon(Colors.isDark)
                         active: Colors.isDark
                         badgeColor: Colors.accentPrimary
                         onClicked: Colors.toggleTheme()
@@ -244,7 +242,7 @@ PanelWindow {
                                 horizontalPadding: 6
                                 verticalPadding: 6
                                 iconSize: 16
-                                iconSource: Assets.soundIcon(AudioService.volumePercent, AudioService.muted)
+                                iconName: Assets.volumeIcon(AudioService.volumePercent, AudioService.muted)
                                 iconColor: AudioService.muted ? Colors.accentDanger : Colors.textPrimary
                                 onClicked: AudioService.toggleMute()
                             }
@@ -284,14 +282,11 @@ PanelWindow {
                                 height: 28
                                 Layout.alignment: Qt.AlignVCenter
 
-                                Rectangle {
+                                GlassIcon {
                                     anchors.centerIn: parent
-                                    width: 13
-                                    height: 13
-                                    radius: 6.5
+                                    name: "brightness"
+                                    size: 16
                                     color: Colors.accentWarning
-                                    border.width: 2
-                                    border.color: Colors.alpha(Colors.accentWarning, 0.35)
                                 }
                             }
 
@@ -347,11 +342,11 @@ PanelWindow {
                                 visible: MediaService.artUrl.length > 0
                             }
 
-                            Text {
+                            GlassIcon {
                                 anchors.centerIn: parent
-                                text: "♫"
+                                name: "music"
+                                size: 18
                                 color: Colors.accentPrimary
-                                font.pixelSize: 18
                                 visible: MediaService.artUrl.length === 0
                             }
                         }
@@ -381,7 +376,8 @@ PanelWindow {
                         }
 
                         GlassButton {
-                            text: "◀"
+                            iconName: "prev"
+                            iconSize: 14
                             subtle: true
                             pill: true
                             implicitWidth: 28
@@ -392,7 +388,8 @@ PanelWindow {
                         }
 
                         GlassButton {
-                            text: MediaService.isPlaying ? "❚❚" : "▶"
+                            iconName: MediaService.isPlaying ? "pause" : "play"
+                            iconSize: 14
                             active: true
                             pill: true
                             implicitWidth: 32
@@ -403,7 +400,8 @@ PanelWindow {
                         }
 
                         GlassButton {
-                            text: "▶"
+                            iconName: "next"
+                            iconSize: 14
                             subtle: true
                             pill: true
                             implicitWidth: 28

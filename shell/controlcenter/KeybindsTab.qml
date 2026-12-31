@@ -32,6 +32,8 @@ ColumnLayout {
         }
         GlassButton {
             text: "Reload"
+            iconName: "refresh"
+            iconSize: 13
             subtle: true
             pill: true
             horizontalPadding: 10

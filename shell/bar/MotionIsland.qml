@@ -270,11 +270,11 @@ GlassPanel {
                         smooth: true
                     }
 
-                    Text {
+                    GlassIcon {
                         anchors.centerIn: parent
-                        text: "♫"
+                        name: "music"
+                        size: 20
                         color: Colors.accentPrimary
-                        font.pixelSize: 22
                         visible: MediaService.artUrl.length === 0
                     }
                 }
@@ -316,11 +316,11 @@ GlassPanel {
                         color: prevArea.containsMouse ? Colors.bgGlassHover : "transparent"
                         opacity: MediaService.canGoPrevious ? 1.0 : 0.35
 
-                        Text {
+                        GlassIcon {
                             anchors.centerIn: parent
-                            text: "◀"
+                            name: "prev"
+                            size: 14
                             color: Colors.textPrimary
-                            font.pixelSize: 10
                         }
 
                         MouseArea {
@@ -345,11 +345,11 @@ GlassPanel {
                             NumberAnimation { duration: 110; easing.type: Easing.OutCubic }
                         }
 
-                        Text {
+                        GlassIcon {
                             anchors.centerIn: parent
-                            text: MediaService.isPlaying ? "❚❚" : "▶"
+                            name: MediaService.isPlaying ? "pause" : "play"
+                            size: 14
                             color: Colors.textOnAccent
-                            font.pixelSize: MediaService.isPlaying ? 9 : 11
                         }
 
                         MouseArea {
@@ -369,11 +369,11 @@ GlassPanel {
                         color: nextArea.containsMouse ? Colors.bgGlassHover : "transparent"
                         opacity: MediaService.canGoNext ? 1.0 : 0.35
 
-                        Text {
+                        GlassIcon {
                             anchors.centerIn: parent
-                            text: "▶"
+                            name: "next"
+                            size: 14
                             color: Colors.textPrimary
-                            font.pixelSize: 10
                         }
 
                         MouseArea {
@@ -427,21 +427,17 @@ GlassPanel {
 
         GlassIcon {
             visible: OsdService.eventKind === "volume"
-            source: Assets.soundIcon(Math.round(OsdService.eventValue * 100), OsdService.eventMuted)
+            name: Assets.volumeIcon(Math.round(OsdService.eventValue * 100), OsdService.eventMuted)
             size: 16
             color: OsdService.eventMuted ? Colors.accentDanger : Colors.accentPrimary
             Layout.alignment: Qt.AlignVCenter
         }
 
-        // Brightness sun icon (vector, no font-glyph dependency)
-        Rectangle {
+        GlassIcon {
             visible: OsdService.eventKind === "brightness"
-            width: 14
-            height: 14
-            radius: 7
+            name: "brightness"
+            size: 16
             color: Colors.accentWarning
-            border.width: 2
-            border.color: Colors.alpha(Colors.accentWarning, 0.35)
             Layout.alignment: Qt.AlignVCenter
         }
 
@@ -502,7 +498,7 @@ GlassPanel {
 
         GlassIcon {
             visible: OsdService.eventKind === "wifi"
-            source: Assets.wifiIcon(OsdService.eventFlag ? 100 : 0, OsdService.eventFlag)
+            name: Assets.wifiIconForStrength(OsdService.eventFlag ? 100 : 0, OsdService.eventFlag)
             size: 16
             color: OsdService.eventFlag ? Colors.accentSuccess : Colors.textMuted
             Layout.alignment: Qt.AlignVCenter
@@ -510,17 +506,16 @@ GlassPanel {
 
         GlassIcon {
             visible: OsdService.eventKind === "bluetooth"
-            source: Assets.btIcon(OsdService.eventFlag, false)
+            name: Assets.bluetoothIcon(OsdService.eventFlag, false)
             size: 16
             color: OsdService.eventFlag ? Colors.accentPrimary : Colors.textMuted
             Layout.alignment: Qt.AlignVCenter
         }
 
-        Rectangle {
+        GlassIcon {
             visible: OsdService.eventKind === "battery"
-            width: 10
-            height: 10
-            radius: 5
+            name: "battery"
+            size: 16
             color: Colors.accentWarning
             Layout.alignment: Qt.AlignVCenter
         }

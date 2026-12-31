@@ -215,11 +215,11 @@ PanelWindow {
                     anchors.rightMargin: 14
                     spacing: 10
 
-                    Text {
-                        text: "⌘"
+                    GlassIcon {
+                        name: "search"
+                        size: 16
                         color: Colors.accentPrimary
-                        font.family: Fonts.ui
-                        font.pixelSize: Fonts.sizeTitle
+                        Layout.alignment: Qt.AlignVCenter
                     }
 
                     TextInput {
